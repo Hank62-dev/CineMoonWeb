@@ -14,7 +14,7 @@ import { OpenMovieSource } from './modules/catalog/infrastructure/open-movie-sou
 import { MoviesController } from './modules/catalog/presentation/movies.controller.js'
 import { Accounts } from './modules/identity/application/accounts.js'
 import { DrizzleAccountRepository } from './modules/identity/infrastructure/drizzle-account.repository.js'
-import { argon2Hasher, randomTokens } from './modules/identity/infrastructure/security.js'
+import { scryptHasher, randomTokens } from './modules/identity/infrastructure/security.js'
 import { AccountsController } from './modules/identity/presentation/accounts.controller.js'
 import { Theaters } from './modules/theaters/application/theaters.js'
 import { DrizzleTheaterRepository } from './modules/theaters/infrastructure/drizzle-theater.repository.js'
@@ -62,7 +62,7 @@ export class AppModule implements OnApplicationShutdown {
         { provide: DATABASE, useFactory: (c: Connection) => c.db, inject: [CONNECTION] },
         { provide: Catalog, useFactory: (db: Database, now: Clock) => new Catalog(new DrizzleMovieRepository(db), movieSource, now), inject: [DATABASE, CLOCK] },
         { provide: Theaters, useFactory: (db: Database, catalog: Catalog, now: Clock) => new Theaters(new DrizzleTheaterRepository(db), catalog, now), inject: [DATABASE, Catalog, CLOCK] },
-        { provide: Accounts, useFactory: (db: Database, now: Clock) => new Accounts(new DrizzleAccountRepository(db), argon2Hasher, randomTokens, now), inject: [DATABASE, CLOCK] },
+        { provide: Accounts, useFactory: (db: Database, now: Clock) => new Accounts(new DrizzleAccountRepository(db), scryptHasher, randomTokens, now), inject: [DATABASE, CLOCK] },
         { provide: Booking, useFactory: (db: Database, theaters: Theaters, now: Clock) => new Booking(new DrizzleOrderRepository(db), new DrizzleProductRepository(db), theaters, createCode, now), inject: [DATABASE, Theaters, CLOCK] },
         Maintenance,
         { provide: APP_FILTER, useClass: ProblemFilter },

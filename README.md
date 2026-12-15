@@ -65,6 +65,8 @@ Biến môi trường cần đặt:
 | `DATABASE_URL` | PostgreSQL có sẵn trên mạng, ví dụ Neon hoặc Supabase. Bắt buộc. |
 | `CRON_SECRET` | Chuỗi ngẫu nhiên. Vercel Cron dùng nó để cập nhật phim và lịch chiếu mỗi ngày. |
 
+API được gộp thành một file `api/dist/main.js` (xem `api/bundle.mjs`) và chạy ở Singapore (`regions` trong `vercel.json`). Nên tạo database cùng khu vực.
+
 Sau lần deploy đầu, gọi `/api/maintenance/run` với header `Authorization: Bearer <CRON_SECRET>` để có phim ngay, không phải chờ tới lượt cron.
 
 ## Nguồn dữ liệu
