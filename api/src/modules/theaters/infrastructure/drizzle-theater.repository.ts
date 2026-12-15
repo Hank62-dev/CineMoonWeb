@@ -27,7 +27,7 @@ export class DrizzleTheaterRepository implements TheaterRepository {
       ...summary,
       auditorium: { id: auditoriums.id, name: auditoriums.name, rows: auditoriums.rows, seatsPerRow: auditoriums.seatsPerRow },
       cinema: { id: cinemas.id, name: cinemas.name, city: cinemas.city },
-      movie: { title: movies.title, slug: movies.slug, backdropUrl: movies.backdropUrl },
+      movie: { title: movies.title, slug: movies.slug, backdropUrl: movies.backdropUrl, trailerYoutubeId: movies.trailerYoutubeId },
     }).from(showtimes).innerJoin(auditoriums, eq(auditoriums.id, showtimes.auditoriumId)).innerJoin(cinemas, eq(cinemas.id, auditoriums.cinemaId))
       .innerJoin(movies, eq(movies.id, showtimes.movieId)).where(eq(showtimes.id, id))
     return row ?? null

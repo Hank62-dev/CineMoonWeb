@@ -5,7 +5,7 @@ import { planDay, vietnamMidnight, type PlannedShowtime } from '../domain/schedu
 export interface ShowtimeSummary { id: string; movieId: string; cinemaId: string; auditoriumName: string; startsAt: Date; format: ScreenFormat }
 /** The little a showtime needs to say about its film. */
 export interface ScreenedMovie { title: string; slug: string; backdropUrl: string }
-export interface ShowtimeDetails extends ShowtimeSummary { auditorium: Auditorium; cinema: Cinema; movie: ScreenedMovie }
+export interface ShowtimeDetails extends ShowtimeSummary { auditorium: Auditorium; cinema: Cinema; movie: ScreenedMovie & { trailerYoutubeId: string } }
 
 export interface TheaterRepository {
   listCinemas(): Promise<Cinema[]>

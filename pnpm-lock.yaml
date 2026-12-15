@@ -86,6 +86,9 @@ importers:
 
   web:
     dependencies:
+      '@fontsource-variable/phudu':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/unbounded':
         specifier: ^5.3.1
         version: 5.3.1
@@ -845,6 +848,9 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/phudu@5.3.1':
+    resolution: {integrity: sha512-XML39sgWGzfooXr0GVMX0kA04SYvDNpSHVAwZPPwERnB50bmxi6fQ0SYZpNL1XgUAsttDr4pJDxqWVlz6UAK2g==}
 
   '@fontsource-variable/unbounded@5.3.1':
     resolution: {integrity: sha512-05+bMKGnxFdMNZwlXijz5sETGkd5/pWTGkNPS9FVLzzFmFA/88J8wMBt+vQTT7Ta6dcnXwm7m0h1cWeSVN0/Pw==}
@@ -5538,6 +5544,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/phudu@5.3.1': {}
 
   '@fontsource-variable/unbounded@5.3.1': {}
 

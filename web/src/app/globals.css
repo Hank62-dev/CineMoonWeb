@@ -1,42 +1,71 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/unbounded/wght.css";
+@import "@fontsource-variable/phudu/wght.css";
 @import "@fontsource/be-vietnam-pro/400.css";
 @import "@fontsource/be-vietnam-pro/500.css";
 @import "@fontsource/be-vietnam-pro/600.css";
 
 :root {
   color-scheme: dark;
-  --night: #160b30;
-  --velvet: #25134d;
-  --plum: #43258a;
-  --moon: #f9e9a9;
-  --ice: #c6e6f7;
+  --night: #160733;
+  --velvet: #2a1263;
+  --plum: #5b2be0;
+  --moon: #ffe389;
+  --milk: #fff5d6;
+  --ice: #bfe4ff;
+  --blush: #ff8095;
 
-  --radius: 0.875rem;
+  --radius: 1.25rem;
   --background: var(--night);
-  --foreground: #f7f4ff;
+  --foreground: #fbf7ff;
   --popover: var(--velvet);
-  --popover-foreground: var(--foreground);
+  --popover-foreground: #fbf7ff;
   --card: var(--velvet);
-  --card-foreground: var(--foreground);
+  --card-foreground: #fbf7ff;
   --primary: var(--moon);
-  --primary-foreground: #241145;
+  --primary-foreground: #1c0942;
+  /* What slides over a button when it is pointed at. */
+  --eclipse: var(--plum);
+  --eclipse-foreground: #ffffff;
   --secondary: var(--plum);
-  --secondary-foreground: var(--foreground);
-  --muted: #2e1a5c;
-  --muted-foreground: #c3b5e3;
-  --accent: #35206b;
-  --accent-foreground: var(--foreground);
-  --destructive: #ffa3a3;
-  --border: #ffffff1f;
-  --input: #ffffff4d;
+  --secondary-foreground: #ffffff;
+  --muted: #2d1a5e;
+  --muted-foreground: #c9b9ee;
+  --accent: #3a1d86;
+  --accent-foreground: #fbf7ff;
+  --destructive: #ffa3ad;
+  --border: #ffffff26;
+  --input: #ffffff59;
   --ring: var(--moon);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Each part of the site has its own light. The header and footer follow the page. */
+body:has([data-light="butter"]) {
+  color-scheme: light;
+  --background: #ffd95e;
+  --foreground: #23104f;
+  --primary: #23104f;
+  --primary-foreground: #fff5d6;
+  --muted: #f2c43f;
+  --muted-foreground: #553a1c;
+  --accent: #f7cb45;
+  --accent-foreground: #23104f;
+  --destructive: #a80f2d;
+  --border: #23104f2e;
+  --input: #23104f80;
+  --ring: #23104f;
+}
+body:has([data-light="violet"]) {
+  --background: #4a1fc9;
+  --muted: #3a15a8;
+  --muted-foreground: #e0d4ff;
+  --accent: #5f35dd;
+  --eclipse: var(--night);
 }
 
 @theme inline {
   --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
-  --font-display: "Unbounded Variable", "Be Vietnam Pro", sans-serif;
+  --font-display: "Phudu Variable", "Be Vietnam Pro", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-popover: var(--popover);
@@ -60,6 +89,9 @@
   --color-plum: var(--plum);
   --color-moon: var(--moon);
   --color-ice: var(--ice);
+  --color-milk: var(--milk);
+  --color-blush: var(--blush);
+  --ease-out: var(--out);
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 4px);
   --radius-lg: var(--radius);
@@ -68,11 +100,62 @@
 @layer base {
   * { @apply border-border outline-ring/60; }
   html { scroll-padding-top: 6rem; }
-  body { @apply min-h-dvh bg-background font-sans text-foreground antialiased; }
-  h1, h2 { @apply font-display text-balance; letter-spacing: -0.03em; }
+  body { @apply min-h-dvh bg-background font-sans text-foreground antialiased; transition: background-color 0.6s; }
+  h1, h2 { @apply font-display text-balance; font-weight: 800; letter-spacing: -0.015em; line-height: 1; }
   button:not(:disabled), [role="option"], [role="tab"] { cursor: pointer; }
+  ::selection { background: var(--moon); color: #1c0942; }
 }
-@utility shell { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }
+@utility shell { @apply mx-auto w-full max-w-[92rem] px-5 sm:px-10; }
+@utility poster { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.02em; line-height: 0.98; }
+
+/* A disc passes over the button from wherever the pointer came in. */
+.eclipse { position: relative; isolation: isolate; overflow: hidden; transition: color 0.35s, scale 0.25s var(--out), border-color 0.35s; }
+.eclipse::before { content: ""; position: absolute; z-index: -1; top: var(--y, 50%); left: var(--x, 50%); width: 230%; aspect-ratio: 1; border-radius: 50%; background: var(--eclipse); translate: -50% -50%; scale: 0; transition: scale 0.55s var(--out); }
+@media (hover: hover) { .eclipse:hover { color: var(--eclipse-foreground); } .eclipse:hover::before { scale: 1; } }
+.eclipse:active { scale: 0.96; }
+
+/* Going to another page: the new one opens as a disc from where the link was pressed. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { animation: pass 0.9s var(--out) both; }
+::view-transition-new(root) { animation: eclipse 0.9s cubic-bezier(0.7, 0, 0.2, 1) both; }
+@keyframes eclipse { from { clip-path: circle(0 at var(--from-x, 50%) var(--from-y, 50%)); } to { clip-path: circle(150vmax at var(--from-x, 50%) var(--from-y, 50%)); } }
+@keyframes pass { to { scale: 0.94; filter: brightness(0.5); } }
+
+/* Words rise out of a line, one after another. */
+.rise > span { display: inline-block; vertical-align: top; overflow: hidden; padding-block: 0.2em 0.16em; margin-block: -0.2em -0.16em; }
+.rise > span > span { display: inline-block; animation: rise 0.9s var(--out) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes rise { from { translate: 0 115%; rotate: 7deg; } }
+
+/* Interlaced strips: which of two pictures shows depends on the angle, as on a lenticular postcard. */
+.lens { --strip: 9px; mask-image: repeating-linear-gradient(90deg, #000 0 calc(var(--strip) * var(--turn, 0)), transparent calc(var(--strip) * var(--turn, 0)) var(--strip)); }
+.foil { background: conic-gradient(from calc(var(--px, 0.5) * 220deg) at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), #ff8095, #ffe389, #a9ffd8, #bfe4ff, #b69cff, #ff8095); mix-blend-mode: color-burn; opacity: 0.55; }
+
+@keyframes turn { to { rotate: 1turn; } }
+@keyframes shade { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  *, ::before, ::after, ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1ms !important; animation-delay: 0s !important; transition-duration: 1ms !important; }
 }
+
+/* A slider whose thumb is a moon. */
+.moon-range { appearance: none; height: 3rem; background: transparent; cursor: grab; }
+.moon-range:active { cursor: grabbing; }
+.moon-range::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 40%, transparent); }
+.moon-range::-moz-range-track { height: 4px; border-radius: 4px; background: color-mix(in srgb, currentColor 40%, transparent); }
+.moon-range::-webkit-slider-thumb { appearance: none; width: 2.5rem; height: 2.5rem; margin-top: calc(2px - 1.25rem); border-radius: 50%; background: var(--moon); box-shadow: inset -0.5rem -0.15rem 0 #e8b94f, 0 0 2rem #ffe38966; transition: scale 0.3s var(--out); }
+.moon-range::-moz-range-thumb { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: var(--moon); box-shadow: inset -0.5rem -0.15rem 0 #e8b94f; }
+.moon-range:active::-webkit-slider-thumb { scale: 1.2; }
+.moon-range:focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; border-radius: 2rem; }
+body:has([data-light="butter"]) .site-logo { filter: brightness(0) saturate(100%) invert(8%) sepia(60%) saturate(5000%) hue-rotate(252deg); }
+/* The phone menu opens as a moon from the button. */
+.menu-moon[data-state="open"] { animation: menu-open 0.75s var(--out) both; }
+.menu-moon[data-state="closed"] { animation: menu-open 0.35s ease-in reverse both; }
+@keyframes menu-open { from { clip-path: circle(0 at calc(100% - 3rem) 2.75rem); } to { clip-path: circle(150vmax at calc(100% - 3rem) 2.75rem); } }
+.marquee { animation: marquee 38s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { translate: -50%; } }
+@media (prefers-reduced-motion: reduce) { .marquee { animation: none; flex-wrap: wrap; width: auto; } .marquee > [aria-hidden="true"] { display: none; } }
+.snack-jump { animation: snack-jump 0.6s var(--out); }
+@keyframes snack-jump { 0% { transform: scale(1.12, 0.8); } 35% { transform: translateY(-14%) scale(0.94, 1.1) rotate(5deg); } 70% { transform: scale(1.06, 0.94); } }
+/* A ticket with bites taken out of the edge where it tears. */
+.ticket { --bite: 0.9rem; --tear: 17rem; mask: radial-gradient(circle var(--bite) at calc(100% - var(--tear)) 0, #0000 98%, #000) intersect, radial-gradient(circle var(--bite) at calc(100% - var(--tear)) 100%, #0000 98%, #000); }
+@media (width < 40rem) { .ticket { --tear: 11.5rem; mask: radial-gradient(circle var(--bite) at 0 calc(100% - var(--tear)), #0000 98%, #000) intersect, radial-gradient(circle var(--bite) at 100% calc(100% - var(--tear)), #0000 98%, #000); } }

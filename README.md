@@ -11,6 +11,7 @@ The interface is in Vietnamese.
 
 [**Live app**](https://cinelune.vercel.app) · [API](#api) · [Report an issue](https://github.com/Hank62-dev/CineMoonWeb/issues)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-059669.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?logo=threedotjs&logoColor=white)
@@ -41,24 +42,31 @@ The interface is in Vietnamese.
 - [Deployment](#deployment)
 - [Project structure](#project-structure)
 - [Data sources](#data-sources)
+- [License](#license)
 
 ## Features
 
 | | |
 |---|---|
-| 🌙 **Films on the moon** | The home page projects each film onto the dark side of a 3D moon. |
-| 💺 **Sit before you book** | Pick a seat in the 3D auditorium or on the seat map, then see the screen from that seat. |
+| 🌙 **Films on the moon** | The home page projects each film onto the dark side of a 3D moon. Scroll to fall into it. |
+| 🔭 **A planetarium of films** | Every film showing now covers the inside of a dome. Drag to look around. |
+| 💺 **Sit before you book** | Pick a seat in the 3D auditorium or on the seat map, then watch the trailer on the screen from that seat. |
 | ⏱️ **Seats held for 10 minutes** | When two people pick the same seat, only one gets it. A PostgreSQL primary key guarantees it. |
 | 🎬 **Films that update themselves** | Films now showing and coming soon are refreshed every day, with trailers. |
 | 🏷️ **Offers and points** | Monday, early, late and member prices are worked out on the server. Points lead from M'Friend to M'VIP. |
-| 🍿 **Snacks** | Add them to a ticket or order them alone. |
+| 🍿 **Snacks** | Add them to a ticket or order them alone, and watch the 3D bucket fill up. |
 | 🎟️ **E-tickets** | Each paid order gets a pickup code and stays in the account. |
 | 🌓 **Moon calendar** | Film dates appear next to the real moon phase of that night. |
 
 <p align="center">
   <img src="docs/images/seats.webp" alt="Choosing seats in the 3D auditorium" width="420" />
   &nbsp;
-  <img src="docs/images/seat-view.webp" alt="The screen seen from the chosen seat" width="420" />
+  <img src="docs/images/seat-view.webp" alt="The trailer seen from the chosen seat" width="420" />
+</p>
+<p align="center">
+  <img src="docs/images/dome.webp" alt="Films on the inside of a dome" width="420" />
+  &nbsp;
+  <img src="docs/images/snacks.webp" alt="A 3D popcorn bucket next to the snack menu" width="420" />
 </p>
 
 ## How it works
@@ -238,3 +246,7 @@ CineMoonWeb/
 - Film descriptions: [Wikipedia](https://vi.wikipedia.org) (CC BY-SA 4.0), in Vietnamese when available and in English otherwise.
 
 Offers do not apply on four fixed-date public holidays. Holidays on the lunar calendar, such as Tết, are not covered yet.
+
+## License
+
+The code is released under the [MIT License](LICENSE). © 2025 Võ Gia Huy. Film titles, descriptions, stills and trailers belong to their owners.

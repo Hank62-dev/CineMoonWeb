@@ -1,14 +1,20 @@
-export interface TicketOffer { name: string; when: string; who: string; price2D: number; price3D?: number; note?: string }
+export const OFFER_PRICE = { '2D': 45_000, '3D': 55_000 }
+export const DAYS = ['Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy', 'Chủ nhật']
+const MONDAY = 0
+const WEDNESDAY = 2
+const MORNING_ENDS = 10
+const NIGHT_STARTS = 22
 
-export const offers: TicketOffer[] = [
-  { name: "M'Monday", when: 'Thứ hai hằng tuần', who: 'Mọi khách', price2D: 45_000, price3D: 55_000, note: 'Không áp dụng ngày lễ.' },
-  { name: "M'Ten", when: 'Trước 10 giờ sáng và từ 22 giờ', who: 'Mọi khách', price2D: 45_000, price3D: 55_000 },
-  { name: "M'Member", when: 'Thứ tư hằng tuần', who: 'Thành viên CineMoon', price2D: 45_000, price3D: 55_000 },
-  { name: "M'Student", when: 'Cả tuần', who: 'Học sinh, sinh viên, giáo viên và U22', price2D: 45_000, note: 'Mua tại quầy và mang theo thẻ.' },
-]
+export interface Offer { name: string; who: string }
+/** The offer for a showing at this hour, the widest one first. Null means the usual price. */
+export function offerAt(day: number, hour: number): Offer | null {
+  if (day === MONDAY) return { name: "M'Monday", who: 'Cả ngày thứ hai, cho mọi khách. Không áp dụng ngày lễ.' }
+  if (hour < MORNING_ENDS || hour >= NIGHT_STARTS) return { name: "M'Ten", who: 'Trước 10 giờ sáng và từ 22 giờ, cho mọi khách.' }
+  if (day === WEDNESDAY) return { name: "M'Member", who: 'Cả ngày thứ tư, cho thành viên CineMoon.' }
+  return null
+}
 
-/** `fill` is how much of the moon is lit on the card, from 0 to 1. */
 export const tiers = [
-  { name: "M'Friend", condition: 'Có sau khi mua từ 2 vé', fill: 0.45, perks: ['Giảm 10% bắp nước', "Giá M'Member vào thứ tư", 'Một vé 2D trong tuần sinh nhật khi có từ 500 điểm'] },
-  { name: "M'VIP", condition: 'Từ 10.000 điểm', fill: 1, perks: ['Giảm 15% bắp nước', "Giá M'Member vào thứ tư", 'Hai vé và một combo trong tuần sinh nhật', 'Thư mời các buổi ra mắt phim'] },
+  { name: "M'Friend", condition: 'Có sau khi mua từ 2 vé', perks: ['Giảm 10% bắp nước', "Giá M'Member vào thứ tư", 'Một vé 2D trong tuần sinh nhật khi có từ 500 điểm'] },
+  { name: "M'VIP", condition: 'Từ 10.000 điểm', perks: ['Giảm 15% bắp nước', "Giá M'Member vào thứ tư", 'Hai vé và một combo trong tuần sinh nhật', 'Thư mời các buổi ra mắt phim'] },
 ]
