@@ -1,7 +1,6 @@
 'use client'
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Armchair, Maximize } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
@@ -13,6 +12,7 @@ import { request } from '@/shared/api/client'
 import { ApiError, messageOf } from '@/shared/api/problem'
 import { formatClock, formatDay, formatMoney } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
+import { IconRoom, IconSeat, IconTicket } from '@/shared/ui/icons'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { AuditoriumView, SeatGrid } from '@/widgets/auditorium'
 
@@ -44,13 +44,13 @@ export function Booking({ showtimeId }: { showtimeId: string }) {
   if (error && !data) {
     const missing = error instanceof ApiError && error.status < 500
     return (
-      <div className="grid justify-items-start gap-5 py-16">
+      <div className="shell grid justify-items-start gap-5 py-40">
         <p className="text-lg">{missing ? "Không tìm thấy suất chiếu này. Có thể suất đã qua." : messageOf(error)}</p>
         {missing ? <Button asChild><Link href="/phim">Xem phim đang chiếu</Link></Button> : <Button onClick={() => void refetch()}>Tải lại sơ đồ ghế</Button>}
       </div>
     )
   }
-  if (!data) return <div className="grid gap-6"><Skeleton className="h-12 w-2/3" /><Skeleton className="h-96" /></div>
+  if (!data) return <Skeleton className="h-svh rounded-none" />
 
   const { showtime, prices, premiumRows } = data
   const last = selected.at(-1) ?? null
@@ -65,38 +65,32 @@ export function Booking({ showtimeId }: { showtimeId: string }) {
   const room = { rows: showtime.auditorium.rows, seatsPerRow: showtime.auditorium.seatsPerRow, premiumRows, taken, selected, onToggle: toggle }
 
   return (
-    <>
-      <h1 className="text-2xl font-bold sm:text-4xl"><Link href={`/phim/${showtime.movie.slug}`} className="hover:text-moon">{showtime.movie.title}</Link></h1>
-      <p className="mt-2 text-muted-foreground">{formatClock(showtime.startsAt)} {weekday}, {date}. {showtime.cinema.name}, {showtime.auditoriumName}, {showtime.format}</p>
-
-      <div className="mt-7 grid grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="xl:sticky xl:top-24 xl:self-start">
-          <AuditoriumView {...room} backdropUrl={showtime.movie.backdropUrl} viewFrom={viewing ? last : null}>
-            {last && (
-              <Button variant="secondary" onClick={() => setViewing(!viewing)}>
-                {viewing ? <><Maximize />Xem cả phòng</> : <><Armchair />Ngồi thử ghế {last}</>}
-              </Button>
-            )}
-          </AuditoriumView>
-        </div>
-        <div>
-          <SeatGrid {...room} prices={prices} />
+    <div className="lg:grid lg:h-svh lg:min-h-[44rem] lg:grid-cols-[minmax(0,1fr)_minmax(33rem,38rem)]">
+      <div className="relative">
+        <AuditoriumView {...room} className="h-[62svh] lg:h-full" backdropUrl={showtime.movie.backdropUrl} trailerYoutubeId={showtime.movie.trailerYoutubeId} viewFrom={viewing ? last : null}>
+          {last && <Button onClick={() => setViewing(!viewing)}>{viewing ? <><IconRoom />Xem cả phòng</> : <><IconSeat />Ngồi thử ghế {last}</>}</Button>}
+        </AuditoriumView>
+      </div>
+      <div className="flex min-h-0 flex-col bg-velvet lg:pt-24">
+        <div className="flex-1 px-5 py-8 sm:px-8 lg:overflow-y-auto lg:py-2">
+          <h1 className={showtime.movie.title.length > 22 ? 'text-4xl' : 'text-5xl sm:text-6xl'}><Link href={`/phim/${showtime.movie.slug}`} className="transition-colors hover:text-moon">{showtime.movie.title}</Link></h1>
+          <p className="mt-3 text-lg">{formatClock(showtime.startsAt)} {weekday}, {date}. {showtime.cinema.name}, {showtime.auditoriumName}, {showtime.format}</p>
+          <div className="mt-8"><SeatGrid {...room} prices={prices} /></div>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {[['bg-plum', `Ghế thường ${formatMoney(prices.standard)}`], ['bg-[#8d70e8]', `Ghế đẹp ${formatMoney(prices.premium)}`], ['bg-moon', 'Ghế bạn chọn'], ['ring-1 ring-inset ring-white/25', 'Đã có người']].map(([style, label]) => (
-              <li key={label} className="flex items-center gap-2"><span aria-hidden className={`size-4 rounded-t-md rounded-b-xs ${style}`} />{label}</li>
+            {[['bg-plum', `Ghế thường ${formatMoney(prices.standard)}`], ['bg-blush', `Ghế đẹp ${formatMoney(prices.premium)}`], ['bg-moon', 'Ghế bạn chọn'], ['ring-2 ring-inset ring-white/25', 'Đã có người']].map(([style, label]) => (
+              <li key={label} className="flex items-center gap-2"><span aria-hidden className={`size-4 rounded-full ${style}`} />{label}</li>
             ))}
           </ul>
-          {prices.offer && <p className="mt-4 text-moon">{OFFERS[prices.offer]} đã được áp dụng cho suất này.</p>}
+          {prices.offer && <p className="mt-4 font-medium text-moon">{OFFERS[prices.offer]} đã được áp dụng cho suất này.</p>}
+        </div>
+        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 bg-moon px-5 py-3 sm:py-5 text-[#1c0942] sm:px-8">
+          <p aria-live="polite" className="min-w-0">
+            {selected.length === 0 ? <span className="text-lg font-semibold">Chọn ghế để tiếp tục</span> : <><span className="font-medium">Ghế {selected.join(', ')}</span><br /><span className="poster text-2xl tabular-nums sm:text-3xl">{formatMoney(total)}</span></>}
+          </p>
+          <Button className="h-14 bg-[#1c0942] text-milk disabled:bg-[#1c0942]/20 disabled:text-[#1c0942] sm:h-16 sm:px-9" disabled={selected.length === 0 || hold.isPending} onClick={() => hold.mutate()}><IconTicket />Giữ ghế 10 phút</Button>
         </div>
       </div>
-
-      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl bg-velvet p-4 shadow-2xl shadow-black/40">
-        <p aria-live="polite" className="min-w-0">
-          {selected.length === 0 ? 'Chọn ghế trên sơ đồ để tiếp tục.' : <><span className="text-muted-foreground">Ghế {selected.join(', ')}</span><br /><span className="text-xl font-semibold tabular-nums">{formatMoney(total)}</span></>}
-        </p>
-        <Button size="lg" disabled={selected.length === 0 || hold.isPending} onClick={() => hold.mutate()}>Giữ ghế 10 phút</Button>
-      </div>
       <AuthDialog reason="Đăng nhập để giữ ghế. Ghế bạn chọn vẫn còn ở đây." open={signingIn} onOpenChange={setSigningIn} onDone={() => { setSigningIn(false); hold.mutate() }} />
-    </>
+    </div>
   )
 }
