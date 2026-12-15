@@ -1,6 +1,8 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { createApp } from '../src/bootstrap.js'
+import { NestFactory } from '@nestjs/core'
+import { AppModule } from '../src/app.module.js'
+import { configure, createAdapter } from '../src/bootstrap.js'
 import { Maintenance } from '../src/maintenance.js'
 import type { Movie } from '../src/modules/catalog/domain/movie.js'
 import { loadEnv } from '../src/shared/config/env.js'
@@ -18,7 +20,10 @@ let people = 0
 
 beforeAll(async () => {
   const env = loadEnv({ NODE_ENV: 'test', CRON_SECRET: 'cron' })
-  app = await createApp({ env, connection: await connect(process.env.TEST_DATABASE_URL, 'memory://'), clock: () => now, movieSource: { fetchMovies: async () => [movie] } }, { quiet: true, trustProxy: true })
+  const connection = await connect(process.env.TEST_DATABASE_URL, 'memory://')
+  const options = { env, connection, clock: () => now, movieSource: { fetchMovies: async () => [movie] } }
+  app = await NestFactory.create<NestFastifyApplication>(AppModule.with(options), createAdapter(), { logger: ['error'] })
+  await configure(app, env.WEB_ORIGIN)
   await app.init()
   await app.getHttpAdapter().getInstance().ready()
   await app.get(Maintenance).run()

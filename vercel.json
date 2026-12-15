@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": { "root": "web", "framework": "nextjs", "bindings": [{ "type": "service", "service": "api", "format": "url", "env": "API_URL" }] },
-    "api": { "root": "api", "framework": "nestjs" }
+    "api": { "root": "api", "framework": "nestjs", "functions": { "src/main.ts": { "includeFiles": "drizzle/**", "maxDuration": 300 } } }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
