@@ -8,6 +8,6 @@ const securityHeaders = [
 
 const config: NextConfig = {
   headers: async () => [{ source: '/(.*)', headers: securityHeaders }],
-  images: { remotePatterns: [{ protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' }, { protocol: 'https', hostname: 'cdn.kinocheck.com', pathname: '/i/**' }], minimumCacheTTL: 86_400 },
+  images: { loader: 'custom', loaderFile: './src/shared/lib/image.ts' },
 }
 export default config

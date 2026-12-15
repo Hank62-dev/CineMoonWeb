@@ -5,7 +5,6 @@ import { useReducedMotion } from 'motion/react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BoxGeometry, Color, MathUtils, Object3D, SRGBColorSpace, TextureLoader, Vector3, type InstancedMesh, type Texture } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { resized } from '@/shared/lib/image'
 import { seatId } from '../model/seats'
 
 export interface AuditoriumProps {
@@ -78,7 +77,7 @@ function Screen({ url }: { url: string }) {
   useEffect(() => {
     let loaded: Texture | undefined
     let current = true
-    new TextureLoader().load(resized(url, 1200), (t) => {
+    new TextureLoader().load(url, (t) => {
       if (!current) return t.dispose()
       t.colorSpace = SRGBColorSpace
       // Leaves out the black bars of widescreen frames.
