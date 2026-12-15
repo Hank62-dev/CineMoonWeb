@@ -1,4 +1,6 @@
+import { existsSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as schema from './schema.js'
@@ -8,8 +10,9 @@ export interface Connection { db: Database; close: () => Promise<void> }
 export const DATABASE = Symbol('Database')
 export const CONNECTION = Symbol('Connection')
 
-const MIGRATIONS = fileURLToPath(new URL('../../../drizzle', import.meta.url))
-const LOCAL_DATA = fileURLToPath(new URL('../../../.data/postgres', import.meta.url))
+// Beside this file, or under dist/ once everything is bundled into dist/main.js.
+const MIGRATIONS = ['./migrations', './shared/database/migrations'].map((path) => fileURLToPath(new URL(path, import.meta.url))).find(existsSync)!
+const LOCAL_DATA = resolve('.data/postgres')
 
 /** Connects to Postgres, or to an embedded one (PGlite) when no URL is given. Migrations run either way. */
 export async function connect(url: string | undefined, embeddedPath: string = LOCAL_DATA): Promise<Connection> {
