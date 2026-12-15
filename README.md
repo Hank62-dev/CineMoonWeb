@@ -11,6 +11,7 @@ The interface is in Vietnamese.
 
 [**Live app**](https://cinelune.vercel.app) · [API](#api) · [Report an issue](https://github.com/Hank62-dev/CineMoonWeb/issues)
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-059669.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?logo=threedotjs&logoColor=white)
@@ -41,6 +42,7 @@ The interface is in Vietnamese.
 - [Deployment](#deployment)
 - [Project structure](#project-structure)
 - [Data sources](#data-sources)
+- [License](#license)
 
 ## Features
 
@@ -238,3 +240,7 @@ CineMoonWeb/
 - Film descriptions: [Wikipedia](https://vi.wikipedia.org) (CC BY-SA 4.0), in Vietnamese when available and in English otherwise.
 
 Offers do not apply on four fixed-date public holidays. Holidays on the lunar calendar, such as Tết, are not covered yet.
+
+## License
+
+The code is released under the [MIT License](LICENSE). © 2025 Võ Gia Huy. Film titles, descriptions, stills and trailers belong to their owners.
