@@ -4,7 +4,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MathUtils, NoColorSpace, TextureLoader, Vector2, type ShaderMaterial, type Texture } from 'three'
-import { resized } from '@/shared/lib/image'
 import { fragmentShader, vertexShader } from './moon.glsl'
 
 /** The light sits behind the moon on the left, which gives the crescent in the logo. */
@@ -21,7 +20,7 @@ function Moon({ image, still, onReady }: { image: string; still: boolean; onRead
 
   useEffect(() => {
     let current = true
-    new TextureLoader().load(resized(image, 1200), (texture) => {
+    new TextureLoader().load(image, (texture) => {
       if (!current) return texture.dispose()
       texture.colorSpace = NoColorSpace
       turn.current = { progress: still ? 1 : 0, next: texture }
