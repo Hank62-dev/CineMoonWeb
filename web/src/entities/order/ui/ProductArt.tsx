@@ -6,10 +6,10 @@ function Cup({ x, y, scale, color }: { x: number; y: number; scale: number; colo
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <path d="M6 -10 14 -44l12 -5" fill="none" stroke="#f7f4ff" strokeWidth="3.5" strokeLinecap="round" />
-      <path d="M-25 0h50l-7 74q-.6 5-6 5h-24q-5.400 0-6-5z" fill={color} />
-      <path d="M-25 0h50l-1.500 15h-47z" fill="#ffffff" opacity=".16" />
-      <rect x="-29" y="-10" width="58" height="11" rx="5.500" fill="#f7f4ff" />
-      <path d="M5 29a15 15 0 1 0 6 25 12.500 12.500 0 1 1-6-25z" fill="#f9e9a9" />
+      <path d="M-25 0h50l-7 74q-.6 5-6 5h-24q-5.4 0-6-5z" fill={color} />
+      <path d="M-25 0h50l-1.5 15h-47z" fill="#ffffff" opacity=".16" />
+      <rect x="-29" y="-10" width="58" height="11" rx="5.5" fill="#f7f4ff" />
+      <path d="M5 29a15 15 0 1 0 6 25 12.5 12.5 0 1 1-6-25z" fill="#f9e9a9" />
     </g>
   )
 }
@@ -26,7 +26,7 @@ function Popcorn({ x }: { x: number }) {
 }
 /** Drawn from the product's own data, so a new product needs no picture. */
 export function ProductArt({ product: { popcorn, cups, color }, className }: { product: Product; className?: string }) {
-  const first = popcorn === 0 ? [[110, 66, 1.150]] : CUP_SPOTS.slice(0, cups)
+  const first = popcorn === 0 ? [[110, 66, 1.15]] : CUP_SPOTS.slice(0, cups)
   return (
     <svg viewBox="0 0 220 172" aria-hidden className={className}>
       {Array.from({ length: popcorn }, (_, i) => <Popcorn key={i} x={popcorn > 1 ? 50 + i * 46 : 72} />)}

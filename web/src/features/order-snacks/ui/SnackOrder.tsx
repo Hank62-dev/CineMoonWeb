@@ -10,14 +10,14 @@ import { request } from '@/shared/api/client'
 import { ApiError, messageOf } from '@/shared/api/problem'
 import { formatMoney } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
+import { IconTicket } from '@/shared/ui/icons'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { SnackMenu } from './SnackMenu'
 
 /** Snacks ordered ahead and collected at the counter. `signIn` opens the sign-in dialog and calls back once done. */
-export function SnackOrder({ signIn }: { signIn: (then: () => void) => void }) {
+export function SnackOrder({ basket, onChange, signIn }: { basket: Basket; onChange: (basket: Basket) => void; signIn: (then: () => void) => void }) {
   const router = useRouter()
   const client = useQueryClient()
-  const [basket, setBasket] = useState<Basket>({})
   const [cinemaId, setCinemaId] = useState('')
   const cinemas = useQuery(cinemasQuery)
   const products = useQuery(productsQuery)
@@ -30,15 +30,15 @@ export function SnackOrder({ signIn }: { signIn: (then: () => void) => void }) {
   })
   return (
     <>
-      <SnackMenu basket={basket} onChange={setBasket} />
-      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-velvet p-4 shadow-2xl shadow-black/40">
+      <SnackMenu basket={basket} onChange={onChange} />
+      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[2.25rem] bg-[#23104f] p-3 text-milk [--foreground:#fff5d6] [--input:#ffffff59] [--muted-foreground:#c9b9ee] [--primary-foreground:#1c0942] [--primary:var(--moon)]">
         <Select value={cinemaId} onValueChange={setCinemaId}>
-          <SelectTrigger aria-label="Rạp nhận món" className="h-11! w-full sm:w-64"><SelectValue placeholder="Chọn rạp nhận món" /></SelectTrigger>
+          <SelectTrigger aria-label="Rạp nhận món" className="h-14! w-full sm:w-60"><SelectValue placeholder="Chọn rạp nhận món" /></SelectTrigger>
           <SelectContent>{cinemas.data?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>
         </Select>
-        <div className="flex flex-1 items-center justify-end gap-4">
-          <span className="text-lg font-semibold tabular-nums">{formatMoney(subtotal)}</span>
-          <Button size="lg" disabled={choices.length === 0 || !cinemaId || place.isPending} onClick={() => place.mutate()}>Đặt món</Button>
+        <div className="flex flex-1 items-center justify-between gap-4 pl-3 sm:justify-end">
+          <span className="poster text-2xl tabular-nums">{formatMoney(subtotal)}</span>
+          <Button className="h-14 px-8" disabled={choices.length === 0 || !cinemaId || place.isPending} onClick={() => place.mutate()}><IconTicket />Đặt món</Button>
         </div>
       </div>
     </>

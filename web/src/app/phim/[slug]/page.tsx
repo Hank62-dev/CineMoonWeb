@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getMovie } from '@/entities/movie/server'
 import { ShowtimePicker } from '@/features/pick-showtime'
-import { WatchTrailer } from '@/features/watch-trailer'
 import { formatDate, formatRuntime } from '@/shared/lib/format'
+import { FilmOpening } from '@/widgets/film-opening'
 
 export const dynamic = 'force-dynamic'
 type Props = { params: Promise<{ slug: string }> }
@@ -26,26 +25,19 @@ export default async function MoviePage({ params }: Props) {
   ].filter((fact): fact is [string, string] => !!fact[1])
   return (
     <>
-      <div className="relative -mt-18 h-[min(38rem,68dvh)] overflow-hidden">
-        <Image src={movie.backdropUrl} alt="" fill priority sizes="(min-width: 1024px) 100vw, 260vw" className="scale-[1.36] object-cover lg:scale-110" />
-        <div className="absolute inset-0 bg-linear-to-t from-night via-night/45 to-night/30" />
-        <div className="shell absolute inset-x-0 bottom-0 pb-10">
-          <h1 className="max-w-4xl text-[clamp(2rem,5.200vw,4.200rem)] leading-[1.120] font-bold">{movie.title}</h1>
-          <div className="mt-7"><WatchTrailer title={movie.title} youtubeId={movie.trailerYoutubeId} /></div>
+      <FilmOpening movie={movie} />
+      <div className="shell grid gap-x-20 gap-y-14 pt-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div>
+          {movie.overview ? <p lang={inEnglish ? 'en' : undefined} className="text-[clamp(1.35rem,2.1vw,2.1rem)] leading-[1.45] font-medium text-pretty text-milk">{movie.overview}</p> : <p className="text-2xl text-muted-foreground">Chưa có giới thiệu tiếng Việt cho phim này.</p>}
+          {movie.overview && movie.overviewUrl && <p className="mt-5 text-sm text-muted-foreground">Theo <a href={movie.overviewUrl} className="underline hover:text-foreground">Wikipedia{inEnglish && ' tiếng Anh'}</a>, CC BY-SA 4.0</p>}
         </div>
-      </div>
-      <div className="shell mt-8 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="max-w-[70ch] text-lg leading-relaxed">
-          {movie.overview ? <p lang={inEnglish ? 'en' : undefined}>{movie.overview}</p> : <p className="text-muted-foreground">Chưa có giới thiệu tiếng Việt cho phim này.</p>}
-          {movie.overview && movie.overviewUrl && <p className="mt-3 text-sm text-muted-foreground">Theo <a href={movie.overviewUrl} className="underline hover:text-foreground">Wikipedia{inEnglish && ' tiếng Anh'}</a>, CC BY-SA 4.0</p>}
-        </div>
-        <dl className="grid gap-3 self-start">
-          {facts.map(([name, value]) => <div key={name} className="grid grid-cols-[7rem_1fr]"><dt className="text-muted-foreground">{name}</dt><dd>{value}</dd></div>)}
+        <dl className="grid content-start gap-6">
+          {facts.map(([name, value]) => <div key={name}><dt className="font-medium text-ice">{name}</dt><dd className="poster mt-1 text-[clamp(1.75rem,2.8vw,2.75rem)] text-moon">{value}</dd></div>)}
         </dl>
       </div>
-      <section id="suat-chieu" className="shell mt-16">
-        <h2 className="mb-7 text-3xl font-bold">Chọn suất chiếu</h2>
-        {released ? <ShowtimePicker movieId={movie.id} /> : <p className="text-lg text-muted-foreground">Phim khởi chiếu ngày {formatDate(opens.toISOString())}. Vé mở bán từ ngày đó.</p>}
+      <section id="suat-chieu" className="shell pt-32">
+        <h2 className="poster mb-10 text-[clamp(3rem,8.5vw,8.5rem)] text-milk">{released ? 'Mấy giờ đi?' : 'Chờ trăng lên'}</h2>
+        {released ? <ShowtimePicker movieId={movie.id} /> : <p className="text-2xl">Phim khởi chiếu ngày {formatDate(opens.toISOString())}. Vé mở bán từ ngày đó.</p>}
       </section>
     </>
   )

@@ -1,2 +1,1 @@
-export { NowShowing } from './ui/NowShowing'
-export { ReleaseCalendar } from './ui/ReleaseCalendar'
+export { ReleaseSky } from './ui/ReleaseSky'

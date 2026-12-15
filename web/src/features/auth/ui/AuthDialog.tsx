@@ -8,7 +8,7 @@ export function AuthDialog({ reason, open, onOpenChange, onDone }: { reason: str
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-display">Tài khoản CineMoon</DialogTitle>
+          <DialogTitle className="poster text-3xl">Tài khoản CineMoon</DialogTitle>
           <DialogDescription>{reason}</DialogDescription>
         </DialogHeader>
         <AuthForms onDone={onDone} />

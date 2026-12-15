@@ -13,3 +13,5 @@ export const formatDate = (iso: string) => fullDate.format(new Date(iso))
 export const dayKey = (iso: string) => day.format(new Date(iso))
 export const formatDay = (iso: string) => ({ weekday: weekday.format(new Date(iso)), date: dayMonth.format(new Date(iso)) })
 export const formatRuntime = (minutes: number) => (minutes < 60 ? `${minutes} phút` : `${Math.floor(minutes / 60)} giờ ${minutes % 60 || ''}`.trim() + (minutes % 60 ? ' phút' : ''))
+/** The time of day in Vietnam as hours, so 20:30 is 20.5. */
+export const hourOf = (iso: string) => { const [hours, minutes] = formatClock(iso).split(':'); return Number(hours) + Number(minutes) / 60 }
