@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, gt, inArray, lte, or, sql } from 'drizzle-orm'
 import { isUniqueViolation, type Database } from '../../../shared/database/database.js'
-import { orderProducts, orders, orderSeats, products, users } from '../../../shared/database/schema.js'
+import { auditoriums, cinemas, movies, orderProducts, orders, orderSeats, products, showtimes, users } from '../../../shared/database/schema.js'
 import type { NewOrder, Order, OrderRepository, ProductLine, ProductRepository } from '../application/booking.js'
 
 const stillOpen = (id: string, now: Date) => and(eq(orders.id, id), eq(orders.status, 'held'), gt(orders.expiresAt, now))
@@ -67,13 +67,19 @@ export class DrizzleOrderRepository implements OrderRepository {
   private async load(rows: (typeof orders.$inferSelect)[]): Promise<Order[]> {
     if (rows.length === 0) return []
     const ids = rows.map((r) => r.id)
-    const [seats, lines] = await Promise.all([
+    const [seats, lines, places, screenings] = await Promise.all([
       this.db.select().from(orderSeats).where(inArray(orderSeats.orderId, ids)).orderBy(asc(orderSeats.seat)),
       this.db.select({ orderId: orderProducts.orderId, productId: orderProducts.productId, quantity: orderProducts.quantity, unitPrice: orderProducts.unitPrice, name: products.name })
         .from(orderProducts).innerJoin(products, eq(products.id, orderProducts.productId)).where(inArray(orderProducts.orderId, ids)).orderBy(asc(products.position)),
+      this.db.select({ id: cinemas.id, name: cinemas.name }).from(cinemas).where(inArray(cinemas.id, rows.map((r) => r.cinemaId))),
+      this.db.select({ id: showtimes.id, startsAt: showtimes.startsAt, format: showtimes.format, auditoriumName: auditoriums.name, movie: { title: movies.title, slug: movies.slug, backdropUrl: movies.backdropUrl } })
+        .from(showtimes).innerJoin(auditoriums, eq(auditoriums.id, showtimes.auditoriumId)).innerJoin(movies, eq(movies.id, showtimes.movieId))
+        .where(inArray(showtimes.id, rows.flatMap((r) => r.showtimeId ?? []))),
     ])
     return rows.map((row) => ({
       ...row,
+      cinemaName: places.find((c) => c.id === row.cinemaId)!.name,
+      showtime: screenings.find((s) => s.id === row.showtimeId) ?? null,
       seats: seats.filter((s) => s.orderId === row.id).map(({ seat, price }) => ({ seat, price })),
       products: lines.filter((l) => l.orderId === row.id).map(({ orderId: _orderId, ...line }) => (void _orderId, line)),
     }))
@@ -83,6 +89,6 @@ export class DrizzleOrderRepository implements OrderRepository {
 export class DrizzleProductRepository implements ProductRepository {
   constructor(private readonly db: Database) {}
   list() {
-    return this.db.select({ id: products.id, kind: products.kind, name: products.name, description: products.description, price: products.price, image: products.image }).from(products).orderBy(asc(products.position))
+    return this.db.select({ id: products.id, kind: products.kind, name: products.name, description: products.description, price: products.price, popcorn: products.popcorn, cups: products.cups, color: products.color }).from(products).orderBy(asc(products.position))
   }
 }

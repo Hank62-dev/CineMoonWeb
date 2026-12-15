@@ -7,12 +7,15 @@ const OFFER: Record<ScreenFormat, number> = { '2D': 45_000, '3D': 55_000 }
 const PREMIUM_SEAT = 15_000
 const MONDAY = 1
 const WEDNESDAY = 3
+/** Public holidays with a fixed date, as MM-DD. Tết and the Hùng Kings' day follow the lunar calendar and are not covered. */
+const HOLIDAYS = new Set(['01-01', '04-30', '05-01', '09-02'])
 
 export type Offer = 'monday' | 'happy-hour' | 'member-day'
 
-/** The chain's published offers: Mondays, before 10:00 or from 22:00, and Wednesdays for members. */
+/** The chain's published offers: Mondays, before 10:00 or from 22:00, and Wednesdays for members. None on holidays. */
 export function offerFor(startsAt: Date, tier: Tier): Offer | null {
   const local = new Date(startsAt.getTime() + VIETNAM_OFFSET_MS)
+  if (HOLIDAYS.has(local.toISOString().slice(5, 10))) return null
   if (local.getUTCDay() === MONDAY) return 'monday'
   if (local.getUTCHours() < 10 || local.getUTCHours() >= 22) return 'happy-hour'
   if (local.getUTCDay() === WEDNESDAY && tier !== 'guest') return 'member-day'

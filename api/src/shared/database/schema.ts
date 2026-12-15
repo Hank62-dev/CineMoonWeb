@@ -56,7 +56,10 @@ export const products = pgTable('products', {
   name: text('name').notNull(),
   description: text('description'),
   price: integer('price').notNull(),
-  image: text('image').notNull(),
+  /** What the illustration shows. */
+  popcorn: integer('popcorn').notNull(),
+  cups: integer('cups').notNull(),
+  color: text('color').notNull(),
   position: integer('position').notNull(),
 })
 

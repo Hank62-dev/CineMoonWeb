@@ -3,7 +3,9 @@ import type { Auditorium, Cinema, ScreenFormat } from '../domain/auditorium.js'
 import { planDay, vietnamMidnight, type PlannedShowtime } from '../domain/schedule.js'
 
 export interface ShowtimeSummary { id: string; movieId: string; cinemaId: string; auditoriumName: string; startsAt: Date; format: ScreenFormat }
-export interface ShowtimeDetails extends ShowtimeSummary { auditorium: Auditorium; cinema: Cinema }
+/** The little a showtime needs to say about its film. */
+export interface ScreenedMovie { title: string; slug: string; backdropUrl: string }
+export interface ShowtimeDetails extends ShowtimeSummary { auditorium: Auditorium; cinema: Cinema; movie: ScreenedMovie }
 
 export interface TheaterRepository {
   listCinemas(): Promise<Cinema[]>

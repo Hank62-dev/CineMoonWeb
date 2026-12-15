@@ -1,5 +1,5 @@
 {
-  "id": "529cbeb7-caa3-48e3-aeb4-57e20574a60f",
+  "id": "847b5963-8e7a-48f8-b3a9-0faa8b663f89",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -575,8 +575,20 @@
           "primaryKey": false,
           "notNull": true
         },
-        "image": {
-          "name": "image",
+        "popcorn": {
+          "name": "popcorn",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cups": {
+          "name": "cups",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "color": {
+          "name": "color",
           "type": "text",
           "primaryKey": false,
           "notNull": true

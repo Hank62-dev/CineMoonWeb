@@ -1,20 +1,22 @@
 import type { Clock } from '../../../shared/clock.js'
 import { DomainError } from '../../../shared/domain-error.js'
 import { pointsFor, tierOf, type Member, type Tier } from '../../identity/domain/member.js'
-import { hasSeat } from '../../theaters/domain/auditorium.js'
-import type { ShowtimeDetails } from '../../theaters/application/theaters.js'
+import { hasSeat, rowLabel, type ScreenFormat } from '../../theaters/domain/auditorium.js'
+import type { ScreenedMovie, ShowtimeDetails } from '../../theaters/application/theaters.js'
 import { isPremiumRow, seatPrices, totals } from '../domain/pricing.js'
 
 export type OrderStatus = 'held' | 'paid' | 'cancelled'
-export interface Product { id: string; kind: 'combo' | 'drink'; name: string; description: string | null; price: number; image: string }
+export interface Product { id: string; kind: 'combo' | 'drink'; name: string; description: string | null; price: number; popcorn: number; cups: number; color: string }
 export interface SeatLine { seat: string; price: number }
 export interface ProductLine { productId: string; quantity: number; unitPrice: number }
+export interface OrderShowtime { startsAt: Date; format: ScreenFormat; auditoriumName: string; movie: ScreenedMovie }
 export interface Order {
   id: string; code: string; userId: string; cinemaId: string; showtimeId: string | null; status: OrderStatus
   discount: number; total: number; expiresAt: Date; createdAt: Date; paidAt: Date | null
   seats: SeatLine[]; products: (ProductLine & { name: string })[]
+  cinemaName: string; showtime: OrderShowtime | null
 }
-export type NewOrder = Omit<Order, 'id' | 'products' | 'paidAt' | 'status'> & { products: ProductLine[] }
+export type NewOrder = Omit<Order, 'id' | 'products' | 'paidAt' | 'status' | 'cinemaName' | 'showtime'> & { products: ProductLine[] }
 
 export interface OrderRepository {
   takenSeats(showtimeId: string, now: Date): Promise<string[]>
@@ -48,7 +50,9 @@ export class Booking {
 
   async seatMap(showtimeId: string, tier: Tier) {
     const showtime = await this.requireShowtime(showtimeId)
-    return { showtime, taken: await this.orders.takenSeats(showtimeId, this.now()), prices: seatPrices({ ...showtime, tier }) }
+    const { rows } = showtime.auditorium
+    const premiumRows = Array.from({ length: rows }, (_, i) => i).filter((i) => isPremiumRow(i, rows)).map(rowLabel)
+    return { showtime, premiumRows, taken: await this.orders.takenSeats(showtimeId, this.now()), prices: seatPrices({ ...showtime, tier }) }
   }
 
   /** Reserves seats for ten minutes while the person adds snacks and pays. */

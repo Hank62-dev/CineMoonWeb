@@ -88,7 +88,7 @@ describe('orders', () => {
   it('prices seats and snacks on the server, then rewards the member', async () => {
     const { session } = await signUp()
     const { body: held } = await hold(session, (await afternoon(4)).id, ['A1', 'E5'])
-    expect(held).toMatchObject({ status: 'held', discount: 0 })
+    expect(held).toMatchObject({ status: 'held', discount: 0, showtime: { movie: { title: 'Phim thử' } } })
     const { body: order } = await call('PUT', `/orders/${held.id}/products`, { session, payload: [{ productId: 'combo-gau', quantity: 1 }, { productId: 'fanta', quantity: 2 }] })
     expect(order.total).toBe(held.total + 119_000 + 80_000)
     await call('POST', `/orders/${held.id}/payment`, { session })

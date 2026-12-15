@@ -7,11 +7,14 @@ import { ENV, type Env } from './shared/config/env.js'
 
 const digest = (value: string) => createHash('sha256').update(value).digest()
 
+const RETRY_MS = 5 * 60_000
+
 /** Keeps films fresh and the next week scheduled. */
 @Injectable()
 export class Maintenance implements OnApplicationBootstrap {
   private readonly logger = new Logger(Maintenance.name)
   private running: Promise<void> | undefined
+  private retry: NodeJS.Timeout | undefined
   constructor(@Inject(Catalog) private readonly catalog: Catalog, @Inject(Theaters) private readonly theaters: Theaters, @Inject(ENV) private readonly env: Env) {}
 
   onApplicationBootstrap() {
@@ -25,11 +28,13 @@ export class Maintenance implements OnApplicationBootstrap {
   }
 
   private async refresh() {
+    clearTimeout(this.retry)
     try {
       const saved = await this.catalog.sync()
       if (saved > 0) this.logger.log(`Saved ${saved} films`)
     } catch (error) {
       this.logger.error('Could not refresh films, keeping the saved ones', error instanceof Error ? error.stack : error)
+      if (!process.env.VERCEL) this.retry = setTimeout(() => void this.run(), RETRY_MS).unref()
     }
     await this.theaters.planAhead().catch((error: unknown) => this.logger.error('Could not plan showtimes', error instanceof Error ? error.stack : error))
   }

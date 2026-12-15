@@ -1,6 +1,6 @@
 import { and, asc, eq, gte, lt } from 'drizzle-orm'
 import type { Database } from '../../../shared/database/database.js'
-import { auditoriums, cinemas, showtimes } from '../../../shared/database/schema.js'
+import { auditoriums, cinemas, movies, showtimes } from '../../../shared/database/schema.js'
 import type { TheaterRepository } from '../application/theaters.js'
 import type { PlannedShowtime } from '../domain/schedule.js'
 
@@ -27,7 +27,9 @@ export class DrizzleTheaterRepository implements TheaterRepository {
       ...summary,
       auditorium: { id: auditoriums.id, name: auditoriums.name, rows: auditoriums.rows, seatsPerRow: auditoriums.seatsPerRow },
       cinema: { id: cinemas.id, name: cinemas.name, city: cinemas.city },
-    }).from(showtimes).innerJoin(auditoriums, eq(auditoriums.id, showtimes.auditoriumId)).innerJoin(cinemas, eq(cinemas.id, auditoriums.cinemaId)).where(eq(showtimes.id, id))
+      movie: { title: movies.title, slug: movies.slug, backdropUrl: movies.backdropUrl },
+    }).from(showtimes).innerJoin(auditoriums, eq(auditoriums.id, showtimes.auditoriumId)).innerJoin(cinemas, eq(cinemas.id, auditoriums.cinemaId))
+      .innerJoin(movies, eq(movies.id, showtimes.movieId)).where(eq(showtimes.id, id))
     return row ?? null
   }
   async addShowtimes(planned: PlannedShowtime[]) {

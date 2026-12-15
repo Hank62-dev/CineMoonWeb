@@ -8,6 +8,7 @@ describe('offers', () => {
   it.each([
     ['2026-12-14T15:00', 'guest', 'monday'], ['2026-12-17T09:59', 'guest', 'happy-hour'], ['2026-12-17T10:00', 'guest', null],
     ['2026-12-17T22:00', 'guest', 'happy-hour'], ['2026-12-16T15:00', 'guest', null], ['2026-12-16T15:00', 'friend', 'member-day'],
+    ['2029-01-01T15:00', 'guest', null], // a Monday, and New Year's Day
   ] as const)('%s for %s is %s', (at, tier, offer) => expect(offerFor(vn(at), tier)).toBe(offer))
   it('uses the published offer prices', () => {
     expect(seatPrices({ startsAt: vn('2026-12-14T15:00'), format: '2D', tier: 'guest' }).standard).toBe(45_000)

@@ -73,7 +73,9 @@ CREATE TABLE "products" (
 	"name" text NOT NULL,
 	"description" text,
 	"price" integer NOT NULL,
-	"image" text NOT NULL,
+	"popcorn" integer NOT NULL,
+	"cups" integer NOT NULL,
+	"color" text NOT NULL,
 	"position" integer NOT NULL
 );
 --> statement-breakpoint
