@@ -1,89 +1,76 @@
-```markdown
-# 🎬 CineMoon - Rạp chiếu phim 
+# CineMoon
 
-CineMoon là một giao diện web hiện đại mô phỏng hệ thống đặt vé rạp chiếu phim. Người dùng có thể:
+Trang đặt vé xem phim: phim thật đang chiếu, phòng chiếu 3D để ngồi thử ghế trước khi chọn, giữ ghế 10 phút và vé điện tử.
 
-- Xem các bộ phim mới nhất
-- Đặt vé xem phim theo suất chiếu và vị trí ghế
-- Chọn rạp/cơ sở gần nhất
-- Đặt combo bắp nước
-- Tham gia các tiện ích giải trí kèm theo
+> Dự án demo. Không bán vé thật và không có thanh toán thật.
 
----
+## Có gì
 
-## 🌐 Demo
+- Mặt trăng 3D chiếu cảnh phim ngay trên phần khuất sáng của nó.
+- Phòng chiếu 3D: bấm ghế trong phòng hoặc trên sơ đồ, rồi xem màn hình từ đúng ghế đó.
+- Giữ ghế 10 phút. Hai người cùng chọn một ghế thì chỉ một người giữ được, do khóa chính trong PostgreSQL đảm bảo.
+- Giá ưu đãi M'Monday, M'Ten, M'Member tính ở server theo giờ Việt Nam. Điểm và hạng thành viên M'Friend, M'VIP.
+- Bắp nước đặt kèm vé hoặc đặt riêng.
+- Lịch phim đi cùng pha trăng thật của từng đêm.
 
-https://yourusername.github.io/CineMoon/
+## Chạy ở máy
 
----
-
-## 🧩 Tính năng chính
-
-- 🎥 Danh sách phim mới cập nhật theo ngày
-- 🕐 Lựa chọn suất chiếu, ghế ngồi, rạp
-- 🏢 Tìm kiếm cơ sở gần nhất theo khu vực
-- 🍿 Đặt combo bắp nước, nước ngọt tiện lợi
-- 🎮 Góc giải trí, mini game, sự kiện khuyến mãi
-- 📱 Giao diện responsive thân thiện với mobile/tablet
-
----
-
-## 🖥️ Công nghệ sử dụng
-
-- HTML5
-- CSS3 (Flexbox, Grid, Animation)
-- JavaScript (Vanilla JS)
-
----
-
-## 📁 Cấu trúc thư mục
-
-```
-* CineMoon/
-* ├── index.html
-* ├── css/
-* │   └── style.css
-* ├── js/
-* │   └── script.js
-* ├── assets/
-* │   ├── img/
-* │   └── icons/
-* └── README.md
-```
-
----
-
-## 🚀 Cách chạy dự án
-
-### ✅ Cách 1: Mở trực tiếp
+Cần Node 22 trở lên và pnpm.
 
 ```bash
-git clone https://github.com/Hank62-dev/CineMoon.git
-cd CineMoon
+pnpm install
+cp api/.env.example api/.env
+cp web/.env.example web/.env.local
+pnpm dev
+```
+
+Web ở http://localhost:3000, API ở http://localhost:4100. Lần đầu API mất khoảng nửa phút để tải phim và xếp lịch chiếu.
+
+Không cần cài database để chạy thử: khi `DATABASE_URL` để trống, API dùng PostgreSQL nhúng (PGlite) trong `api/.data`. Muốn dùng PostgreSQL riêng:
+
 ```bash
+docker compose up -d
+# api/.env
+DATABASE_URL=postgres://cinemoon:cinemoon@localhost:5432/cinemoon
+```
 
-Sau đó mở file `index.html` bằng trình duyệt.
+Migration và dữ liệu rạp được áp dụng khi API khởi động.
 
-### ✅ Cách 2: Dùng Live Server (khuyên dùng)
+| Lệnh | Việc |
+| --- | --- |
+| `pnpm build` | Build cả hai |
+| `pnpm test` | Chạy test |
+| `pnpm lint`, `pnpm typecheck` | Kiểm tra code |
+| `pnpm --filter ./api db:generate` | Tạo migration sau khi sửa schema |
 
-1. Mở VSCode
-2. Cài extension **Live Server**
-3. Chuột phải vào `index.html` → **Open with Live Server**
+## Cấu trúc
 
----
+```
+api/  NestJS, mỗi mảng nghiệp vụ là một module
+  src/modules/{catalog,theaters,identity,booking}/{domain,application,infrastructure,presentation}
+web/  Next.js theo Feature-Sliced Design
+  src/{app,widgets,features,entities,shared}
+```
 
-## 📜 Giấy phép
+ESLint chặn import sai tầng ở cả hai bên.
 
-Dự án này được phát triển với mục đích học tập và phi thương mại.
-Bạn có thể tự do sao chép, sửa đổi nhưng không được sử dụng để kinh doanh.
+## Deploy lên Vercel
 
----
+`vercel.json` khai báo web và API là hai [service](https://vercel.com/docs/services) trong cùng một project. Tính năng này đang ở bản beta.
 
-## 👤 Tác giả
+Biến môi trường cần đặt:
 
-* Tên: **Võ Gia Huy**
-* Email: *(mailto:huyvog6226@gmail.com)*
-* Facebook: *[https://facebook.com/yourprofile](https://www.facebook.com/vo.gia.huy.622929)*
+| Biến | Giá trị |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL có sẵn trên mạng, ví dụ Neon hoặc Supabase. Bắt buộc. |
+| `CRON_SECRET` | Chuỗi ngẫu nhiên. Vercel Cron dùng nó để cập nhật phim và lịch chiếu mỗi ngày. |
 
----
+Sau lần deploy đầu, gọi `/api/maintenance/run` với header `Authorization: Bearer <CRON_SECRET>` để có phim ngay, không phải chờ tới lượt cron.
 
+## Nguồn dữ liệu
+
+- Trailer: [KinoCheck](https://kinocheck.com). Ảnh phim là khung hình của trailer trên YouTube.
+- Tên, ngày chiếu, thời lượng: [Wikidata](https://www.wikidata.org) (CC0).
+- Giới thiệu phim: [Wikipedia](https://vi.wikipedia.org) (CC BY-SA 4.0). Phim chưa có bài tiếng Việt thì dùng bài tiếng Anh.
+
+Suất chiếu được tạo tự động cho bảy ngày tới. Giá vé thường 75.000đ và 95.000đ là giá minh họa. Ưu đãi không áp dụng vào bốn ngày lễ dương lịch; Tết và Giỗ Tổ theo âm lịch chưa được tính.
