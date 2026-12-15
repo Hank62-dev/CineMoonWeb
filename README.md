@@ -1,78 +1,240 @@
+<div align="center">
+
+<img src="docs/images/logo.webp" alt="CineMoon logo" width="150" />
+
 # CineMoon
 
-Trang đặt vé xem phim: phim thật đang chiếu, phòng chiếu 3D để ngồi thử ghế trước khi chọn, giữ ghế 10 phút và vé điện tử.
+**Try the seat before you buy the ticket.**
 
-> Dự án demo. Không bán vé thật và không có thanh toán thật.
+A cinema booking app with films showing now, a 3D auditorium you can sit in, and tickets held while you decide.<br />
+The interface is in Vietnamese.
 
-## Có gì
+[**Live app**](https://cinelune.vercel.app) · [API](#api) · [Report an issue](https://github.com/Hank62-dev/CineMoonWeb/issues)
 
-- Mặt trăng 3D chiếu cảnh phim ngay trên phần khuất sáng của nó.
-- Phòng chiếu 3D: bấm ghế trong phòng hoặc trên sơ đồ, rồi xem màn hình từ đúng ghế đó.
-- Giữ ghế 10 phút. Hai người cùng chọn một ghế thì chỉ một người giữ được, do khóa chính trong PostgreSQL đảm bảo.
-- Giá ưu đãi M'Monday, M'Ten, M'Member tính ở server theo giờ Việt Nam. Điểm và hạng thành viên M'Friend, M'VIP.
-- Bắp nước đặt kèm vé hoặc đặt riêng.
-- Lịch phim đi cùng pha trăng thật của từng đêm.
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL-000000?logo=threedotjs&logoColor=white)
+![NestJS 12](https://img.shields.io/badge/NestJS-12-e0234e?logo=nestjs&logoColor=white)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql&logoColor=white)
 
-## Chạy ở máy
+<br />
 
-Cần Node 22 trở lên và pnpm.
+<img src="docs/images/home.webp" alt="CineMoon home page with a film projected on a 3D moon" width="860" />
+
+</div>
+
+> [!NOTE]
+> CineMoon is a demo. Cinemas, showtimes and prices are made up, payment is simulated, and no real tickets are sold.
+
+---
+
+## Table of contents
+
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [API](#api)
+- [Scripts](#scripts)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Data sources](#data-sources)
+
+## Features
+
+| | |
+|---|---|
+| 🌙 **Films on the moon** | The home page projects each film onto the dark side of a 3D moon. |
+| 💺 **Sit before you book** | Pick a seat in the 3D auditorium or on the seat map, then see the screen from that seat. |
+| ⏱️ **Seats held for 10 minutes** | When two people pick the same seat, only one gets it. A PostgreSQL primary key guarantees it. |
+| 🎬 **Films that update themselves** | Films now showing and coming soon are refreshed every day, with trailers. |
+| 🏷️ **Offers and points** | Monday, early, late and member prices are worked out on the server. Points lead from M'Friend to M'VIP. |
+| 🍿 **Snacks** | Add them to a ticket or order them alone. |
+| 🎟️ **E-tickets** | Each paid order gets a pickup code and stays in the account. |
+| 🌓 **Moon calendar** | Film dates appear next to the real moon phase of that night. |
+
+<p align="center">
+  <img src="docs/images/seats.webp" alt="Choosing seats in the 3D auditorium" width="420" />
+  &nbsp;
+  <img src="docs/images/seat-view.webp" alt="The screen seen from the chosen seat" width="420" />
+</p>
+
+## How it works
+
+1. **Choose** a film, a cinema and a showtime.
+2. **Pick** seats and check the view from each one.
+3. **Hold** them: sign in, and the seats are yours for 10 minutes.
+4. **Add** snacks, then confirm the simulated payment.
+5. **Show** the pickup code from your ticket.
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query, React Hook Form + Zod |
+| **3D and motion** | Three.js, React Three Fiber, GLSL shaders, Motion |
+| **Backend** | NestJS 12 on Fastify, Zod, cookie sessions, scrypt, rate limiting |
+| **Database** | PostgreSQL 17 with Drizzle ORM. PGlite, an embedded PostgreSQL, when none is configured |
+| **Tooling** | pnpm workspaces, ESLint, Vitest, Docker Compose, Vercel |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser"]
+
+    subgraph Vercel["One Vercel project"]
+        Web["web<br/>(Next.js)"]
+        subgraph API["api (NestJS)"]
+            Booking["booking"]
+            Catalog["catalog"]
+            Theaters["theaters"]
+            Identity["identity"]
+        end
+        Cron["Daily cron"]
+    end
+
+    Browser --> Web
+    Browser -- "/api + session cookie" --> API
+    Web -- server rendering --> API
+    Cron -- /api/maintenance/run --> API
+    API --> DB[("PostgreSQL")]
+    Catalog --> Sources["KinoCheck, Wikidata,<br/>Wikipedia, YouTube"]
+```
+
+- **`web`** follows Feature-Sliced Design: `app → widgets → features → entities → shared`.
+- **`api`** has one module per business area. Each is split into `domain`, `application`, `infrastructure` and `presentation`.
+
+ESLint reports an import that goes the wrong way between layers.
+
+## Getting started
+
+### Prerequisites
+
+- [Node.js 22+](https://nodejs.org)
+- [pnpm](https://pnpm.io/installation)
+- [Docker](https://www.docker.com), only if you want a separate PostgreSQL
+
+### 1. Clone and install
 
 ```bash
+git clone https://github.com/Hank62-dev/CineMoonWeb.git
+cd CineMoonWeb
 pnpm install
 cp api/.env.example api/.env
 cp web/.env.example web/.env.local
+```
+
+### 2. Run
+
+```bash
 pnpm dev
 ```
 
-Web ở http://localhost:3000, API ở http://localhost:4100. Lần đầu API mất khoảng nửa phút để tải phim và xếp lịch chiếu.
+Open **http://localhost:3000**. The API runs on `http://localhost:4100`. The first start takes a minute or so to download films and plan showtimes.
 
-Không cần cài database để chạy thử: khi `DATABASE_URL` để trống, API dùng PostgreSQL nhúng (PGlite) trong `api/.data`. Muốn dùng PostgreSQL riêng:
+No database is needed to try it: the API stores its data in `api/.data`.
+
+### 3. Use your own PostgreSQL (optional)
 
 ```bash
 docker compose up -d
-# api/.env
+```
+
+Then set this in `api/.env`:
+
+```bash
 DATABASE_URL=postgres://cinemoon:cinemoon@localhost:5432/cinemoon
 ```
 
-Migration và dữ liệu rạp được áp dụng khi API khởi động.
+Migrations and cinemas are applied when the API starts.
 
-| Lệnh | Việc |
-| --- | --- |
-| `pnpm build` | Build cả hai |
-| `pnpm test` | Chạy test |
-| `pnpm lint`, `pnpm typecheck` | Kiểm tra code |
-| `pnpm --filter ./api db:generate` | Tạo migration sau khi sửa schema |
+## Configuration
 
-## Cấu trúc
+| Variable | File | Description |
+|---|---|---|
+| `DATABASE_URL` | `api/.env` | PostgreSQL connection string. **Required in production.** |
+| `CRON_SECRET` | `api/.env` | Protects the endpoint that refreshes films and showtimes. Needed on Vercel. |
+| `WEB_ORIGIN` | `api/.env` | Origins allowed to call the API, separated by commas. |
+| `PORT` | `api/.env` | API port. Defaults to `4100`. |
+| `API_URL` | `web/.env.local` | Where the API runs. Vercel sets it from the binding in `vercel.json`. |
 
+No film API key is needed.
+
+## API
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/movies`, `/api/movies/:slug` | Films now showing and coming soon, and one film |
+| `GET` | `/api/cinemas`, `/api/showtimes` | Cinemas and showtimes |
+| `GET` | `/api/showtimes/:id/seats` | Seat map of a showtime |
+| `GET` | `/api/products` | Snacks |
+| `GET` `POST` | `/api/account` | Current member, and sign up |
+| `POST` `DELETE` | `/api/account/session` | Sign in and sign out |
+| `GET` `POST` | `/api/orders` | Own orders, and hold seats or order snacks |
+| `GET` `DELETE` | `/api/orders/:id` | Read or cancel an order |
+| `PUT` | `/api/orders/:id/products` | Change the snacks of an order |
+| `POST` | `/api/orders/:id/payment` | Simulated payment |
+| `GET` | `/api/health` | Health check |
+
+## Scripts
+
+Run from the repository root:
+
+| Command | Description |
+|---|---|
+| `pnpm dev` | Start the web app and the API |
+| `pnpm build` | Build both |
+| `pnpm test` | Run the tests |
+| `pnpm lint` | Check code rules and layer boundaries |
+| `pnpm typecheck` | Check types |
+| `pnpm --filter ./api db:generate` | Create a migration after changing the schema |
+
+## Deployment
+
+| Part | Platform | Notes |
+|---|---|---|
+| Web app and API | **Vercel** | Two [services](https://vercel.com/docs/services) in one project, declared in [`vercel.json`](vercel.json). Services are in beta. |
+| Database | **Neon** | Any hosted PostgreSQL works. Create it near Singapore, where the API runs. |
+
+1. Set `DATABASE_URL` and `CRON_SECRET` in the project's environment variables.
+2. Deploy.
+3. Call `/api/maintenance/run` once with the header `Authorization: Bearer <CRON_SECRET>` to load films. A daily cron does it from then on.
+
+The API is bundled into a single file, `api/dist/main.js`, by [`api/bundle.mjs`](api/bundle.mjs).
+
+## Project structure
+
+```text
+CineMoonWeb/
+├── api/
+│   ├── src/
+│   │   ├── modules/
+│   │   │   ├── booking/      # Orders, seat holds, prices and offers
+│   │   │   ├── catalog/      # Films and where they come from
+│   │   │   ├── theaters/     # Cinemas, auditoriums, showtimes
+│   │   │   └── identity/     # Accounts, sessions, member tiers
+│   │   ├── shared/           # Database, migrations, config, errors
+│   │   └── maintenance.ts    # Refreshes films and plans showtimes
+│   └── test/
+├── web/
+│   └── src/
+│       ├── app/              # Routes and layout
+│       ├── widgets/          # Moon hero, auditorium, booking, programme
+│       ├── features/         # Auth, pick a showtime, order snacks, trailer
+│       ├── entities/         # Movie, theater, order, account
+│       └── shared/           # UI kit, API client, helpers
+├── docs/images/              # README screenshots
+├── docker-compose.yml        # Local PostgreSQL
+└── vercel.json
 ```
-api/  NestJS, mỗi mảng nghiệp vụ là một module
-  src/modules/{catalog,theaters,identity,booking}/{domain,application,infrastructure,presentation}
-web/  Next.js theo Feature-Sliced Design
-  src/{app,widgets,features,entities,shared}
-```
 
-ESLint chặn import sai tầng ở cả hai bên.
+## Data sources
 
-## Deploy lên Vercel
+- Trailers: [KinoCheck](https://kinocheck.com). Film stills are frames of those trailers, served by YouTube.
+- Titles, dates and running times: [Wikidata](https://www.wikidata.org) (CC0).
+- Film descriptions: [Wikipedia](https://vi.wikipedia.org) (CC BY-SA 4.0), in Vietnamese when available and in English otherwise.
 
-`vercel.json` khai báo web và API là hai [service](https://vercel.com/docs/services) trong cùng một project. Tính năng này đang ở bản beta.
-
-Biến môi trường cần đặt:
-
-| Biến | Giá trị |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL có sẵn trên mạng, ví dụ Neon hoặc Supabase. Bắt buộc. |
-| `CRON_SECRET` | Chuỗi ngẫu nhiên. Vercel Cron dùng nó để cập nhật phim và lịch chiếu mỗi ngày. |
-
-API được gộp thành một file `api/dist/main.js` (xem `api/bundle.mjs`) và chạy ở Singapore (`regions` trong `vercel.json`). Nên tạo database cùng khu vực.
-
-Sau lần deploy đầu, gọi `/api/maintenance/run` với header `Authorization: Bearer <CRON_SECRET>` để có phim ngay, không phải chờ tới lượt cron.
-
-## Nguồn dữ liệu
-
-- Trailer: [KinoCheck](https://kinocheck.com). Ảnh phim là khung hình của trailer trên YouTube.
-- Tên, ngày chiếu, thời lượng: [Wikidata](https://www.wikidata.org) (CC0).
-- Giới thiệu phim: [Wikipedia](https://vi.wikipedia.org) (CC BY-SA 4.0). Phim chưa có bài tiếng Việt thì dùng bài tiếng Anh.
-
-Suất chiếu được tạo tự động cho bảy ngày tới. Giá vé thường 75.000đ và 95.000đ là giá minh họa. Ưu đãi không áp dụng vào bốn ngày lễ dương lịch; Tết và Giỗ Tổ theo âm lịch chưa được tính.
+Offers do not apply on four fixed-date public holidays. Holidays on the lunar calendar, such as Tết, are not covered yet.
