@@ -1,0 +1,9 @@
+packages:
+  - api
+  - web
+allowBuilds:
+  esbuild: true
+  sharp: true
+  '@nestjs/core': false
+  '@swc/core': true
+  unrs-resolver: true

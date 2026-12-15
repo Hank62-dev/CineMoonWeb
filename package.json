@@ -1,0 +1,14 @@
+{
+  "name": "cinemoon",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.22.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter ./api --filter ./web --parallel dev",
+    "build": "pnpm --filter ./api --filter ./web build",
+    "lint": "pnpm --filter ./api --filter ./web lint",
+    "typecheck": "pnpm --filter ./api --filter ./web typecheck",
+    "test": "pnpm --filter ./api --filter ./web test"
+  }
+}
