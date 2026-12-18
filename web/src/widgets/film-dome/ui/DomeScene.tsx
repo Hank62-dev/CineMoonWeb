@@ -3,7 +3,7 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useReducedMotion } from 'motion/react'
 import { useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
-import { BufferAttribute, BufferGeometry, MathUtils, NoColorSpace, PlaneGeometry, TextureLoader, Vector2, type IUniform, type Mesh, type PerspectiveCamera, type ShaderMaterial, type Texture } from 'three'
+import { MathUtils, NoColorSpace, PlaneGeometry, TextureLoader, Vector2, type IUniform, type Mesh, type PerspectiveCamera, type ShaderMaterial, type Texture } from 'three'
 import loadImage from '@/shared/lib/image'
 import { layDome, turnTo, type Spot } from '../model/layout'
 
@@ -40,9 +40,12 @@ void main() {
   vec2 uv = 0.5 + (vUv - 0.5) * vec2(0.84, 0.74) * mix(1.0, 0.9, uNear);
   vec2 s = uSpeed * 0.06;
   vec3 film = vec3(texture2D(uFilm, uv + s).r, texture2D(uFilm, uv).g, texture2D(uFilm, uv - s).b);
-  // Frames away from the middle of the view sink into the night.
-  float light = mix(0.62, 1.0, uNear) * smoothstep(2.1, 0.5, length(vScreen) - uNear * 0.6);
-  gl_FragColor = vec4(mix(vec3(0.17, 0.07, 0.40), film, uReady) * light + vec3(0.10, 0.03, 0.26) * (1.0 - light), inside);
+  // Frames away from the middle of the view fade into the daylight.
+  float light = mix(0.92, 1.0, uNear) * smoothstep(2.8, 0.7, length(vScreen) - uNear * 0.6);
+  vec3 color = mix(vec3(0.95, 0.975, 1.0), mix(vec3(0.80, 0.89, 1.0), film, uReady), light);
+  // The edge of the pane catches the light.
+  color = mix(color, vec3(1.0), smoothstep(-0.022, -0.004, d) * 0.75);
+  gl_FragColor = vec4(color, inside);
 }`
 
 interface Uniforms extends Record<string, IUniform> { uFilm: { value: Texture | null }; uReady: { value: number }; uNear: { value: number }; uSpeed: { value: Vector2 } }
@@ -76,15 +79,6 @@ function Frame({ spot, index, url, near, speed }: { spot: Spot; index: number; u
       <mesh ref={mesh} geometry={geometry}><shaderMaterial ref={material} uniforms={uniforms} vertexShader={vertexShader} fragmentShader={fragmentShader} transparent depthTest={false} /></mesh>
     </group></group>
   )
-}
-
-function Stars() {
-  const geometry = useMemo(() => {
-    const at = new Float32Array(1800)
-    for (let i = 0; i < 600; i++) { const y = 1 - (i / 599) * 2; const r = Math.sqrt(1 - y * y); const a = i * 2.39996; at.set([Math.cos(a) * r * 30, y * 30, Math.sin(a) * r * 30], i * 3) }
-    return new BufferGeometry().setAttribute('position', new BufferAttribute(at, 3))
-  }, [])
-  return <points geometry={geometry} renderOrder={0}><pointsMaterial size={1.6} sizeAttenuation={false} color="#d9c9ff" transparent opacity={0.7} /></points>
 }
 
 export interface DomeHandle { look: (step: number, row?: number) => void }
@@ -181,9 +175,8 @@ export default function DomeScene(props: Props) {
     return () => observer.disconnect()
   }, [])
   return (
-    <div ref={frame} aria-hidden className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing">
+    <div ref={frame} aria-hidden className="absolute inset-0 cursor-grab bg-[radial-gradient(120%_90%_at_20%_0%,#ffe9a8,transparent_60%),radial-gradient(110%_90%_at_95%_15%,#ffc3e2,transparent_60%),radial-gradient(130%_90%_at_60%_100%,#a9e6ff,transparent_65%)] touch-pan-y active:cursor-grabbing">
       <Canvas flat linear dpr={[1, 1.75]} frameloop={visible ? 'always' : 'never'} camera={{ position: [0, 0, 0], fov: still ? 58 : 110, near: 0.1, far: 60 }}>
-        <Stars />
         <Dome {...props} />
       </Canvas>
     </div>

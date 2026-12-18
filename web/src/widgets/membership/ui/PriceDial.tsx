@@ -38,27 +38,27 @@ export function PriceDial() {
             {HOURS.map((h) => {
               const cheap = offerAt(d, h)
               const chosen = d === day && h === hour
-              return <path key={h} d={cell(d, h)} className={cn('transition-[fill,opacity] duration-300', chosen ? 'fill-blush' : cheap ? (d === day ? 'fill-moon' : 'fill-[#9a78ff]') : d === day ? 'fill-[#1f0a66]' : 'fill-[#3a15a8]')} />
+              return <path key={h} d={cell(d, h)} className={cn('transition-[fill,opacity] duration-300', chosen ? 'fill-ink' : cheap ? (d === day ? 'fill-coral' : 'fill-sun') : d === day ? 'fill-[#8fd3f5]' : 'fill-white/75')} />
             })}
           </g>
         ))}
-        <g style={{ rotate: `${((hour + 0.5) / 24) * 360}deg`, transition: 'rotate 0.35s var(--out)' }}><path d="M-1.100 -28L0 -99 1.100 -28Z" className="fill-white" /><circle cy="-99" r="2.600" className="fill-white" /></g>
-        <circle r="30" className="fill-night" />
-        <text textAnchor="middle" y="6" className="fill-moon font-display text-[19px] font-extrabold">{hour}h</text>
-        {[0, 6, 12, 18].map((h) => <text key={h} textAnchor="middle" x={(Number(at(25.500, h).split(' ')[0]))} y={Number(at(25.500, h).split(' ')[1]) + 1.300} className="fill-ice text-[4px] font-semibold">{h}</text>)}
+        <g style={{ rotate: `${((hour + 0.5) / 24) * 360}deg`, transition: 'rotate 0.35s var(--out)' }}><path d="M-1.100 -28L0 -99 1.100 -28Z" className="fill-ink" /><circle cy="-99" r="2.600" className="fill-ink" /></g>
+        <circle r="30" className="fill-white" />
+        <text textAnchor="middle" y="6" className="fill-ink font-display text-[19px] font-extrabold">{hour}h</text>
+        {[0, 6, 12, 18].map((h) => <text key={h} textAnchor="middle" x={(Number(at(25.500, h).split(' ')[0]))} y={Number(at(25.500, h).split(' ')[1]) + 1.300} className="fill-ink text-[4px] font-semibold">{h}</text>)}
       </svg>
       <div>
         <div aria-live="polite" className="min-h-72">
           <p className="text-xl font-medium">{DAYS[day]}, {hour} giờ</p>
-          <p key={offer?.name ?? 'usual'} className="poster mt-3 text-[clamp(3.25rem,8vw,7.5rem)] text-moon"><Rise text={offer?.name ?? 'Giá thường'} /></p>
+          <p key={offer?.name ?? 'usual'} className="poster mt-3 text-[clamp(3.25rem,8vw,7.5rem)] text-cobalt"><Rise text={offer?.name ?? 'Giá thường'} /></p>
           {offer
             ? <><p className="mt-4 text-2xl font-semibold tabular-nums">{formatMoney(OFFER_PRICE['2D'])} vé 2D, {formatMoney(OFFER_PRICE['3D'])} vé 3D</p><p className="mt-2 text-lg">{offer.who}</p></>
-            : <p className="mt-4 text-lg">Giờ này chưa có ưu đãi. Xoay tới phần màu vàng để thấy giờ rẻ.</p>}
+            : <p className="mt-4 text-lg">Giờ này chưa có ưu đãi. Xoay tới phần màu cam để thấy giờ rẻ.</p>}
         </div>
         <div role="group" aria-label="Ngày trong tuần" className="mt-6 flex flex-wrap gap-2">
-          {DAYS.map((name, i) => <button key={name} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className="eclipse h-12 rounded-full border-2 border-current/35 px-5 font-semibold aria-pressed:border-transparent aria-pressed:bg-moon aria-pressed:text-[#1c0942]">{name}</button>)}
+          {DAYS.map((name, i) => <button key={name} type="button" aria-pressed={i === day} onClick={() => setDay(i)} className="flood h-12 rounded-full border-2 border-current/35 px-5 font-semibold aria-pressed:border-transparent aria-pressed:bg-ink aria-pressed:text-white">{name}</button>)}
         </div>
-        <input type="range" min={0} max={23} value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-label="Giờ xem" aria-valuetext={`${hour} giờ`} className="moon-range mt-6 w-full" />
+        <input type="range" min={0} max={23} value={hour} onChange={(e) => setHour(Number(e.target.value))} aria-label="Giờ xem" aria-valuetext={`${hour} giờ`} className="bead mt-6 w-full" />
       </div>
     </div>
   )

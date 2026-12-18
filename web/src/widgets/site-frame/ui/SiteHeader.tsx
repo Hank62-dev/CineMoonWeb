@@ -30,18 +30,18 @@ export function SiteHeader() {
     <header className={cn('pointer-events-none sticky top-0 z-40 -mb-22 w-full transition-transform duration-700 ease-out focus-within:translate-y-0', hidden && '-translate-y-full')}>
       <div className="shell flex h-22 items-center justify-between gap-6 *:pointer-events-auto">
         <Link href="/" aria-label="CineMoon, trang chủ" className="rounded-full transition-transform duration-500 ease-out hover:scale-105 hover:-rotate-6"><Image src="/logo.webp" alt="" width={356} height={168} priority className="site-logo h-13 w-auto" /></Link>
-        <nav aria-label="Chính" className="hidden gap-1 rounded-full bg-[#1c0942]/85 p-1.5 text-[#fbf7ff] backdrop-blur-md md:flex">
-          {navigation.map(({ href, label }) => <Link key={href} href={href} aria-current={current(href)} className="eclipse flex h-11 items-center rounded-full px-6 font-semibold [--eclipse:var(--plum)] aria-[current=page]:bg-moon aria-[current=page]:text-[#1c0942]">{label}</Link>)}
+        <nav aria-label="Chính" className="hidden gap-1 glass rounded-full p-1.5 md:flex">
+          {navigation.map(({ href, label }) => <Link key={href} href={href} aria-current={current(href)} className="flood flex h-11 items-center rounded-full px-6 font-semibold aria-[current=page]:bg-ink aria-[current=page]:text-white">{label}</Link>)}
         </nav>
         <Button asChild className="hidden md:inline-flex"><Link href="/tai-khoan">{account}</Link></Button>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild><Button size="icon" aria-label="Mở menu" className="size-13 md:hidden"><IconMenu className="size-6" /></Button></SheetTrigger>
-          <SheetContent className="menu-moon w-full! max-w-none! justify-between border-0 bg-moon p-7 text-[#1c0942] [&>button]:top-6 [&>button]:right-6 [&>button]:opacity-100 [&>button_svg]:size-8">
+          <SheetContent className="menu-drop w-full! max-w-none! justify-between border-0 bg-sun p-7 text-ink [&>button]:top-6 [&>button]:right-6 [&>button]:opacity-100 [&>button_svg]:size-8">
             <SheetTitle className="pt-1 text-lg text-inherit">CineMoon</SheetTitle><SheetDescription className="sr-only">Các trang của CineMoon</SheetDescription>
             <nav aria-label="Di động" className="grid gap-3">
               {[{ href: '/', label: 'Trang chủ' }, ...navigation].map(({ href, label }) => <Link key={href} href={href} onClick={() => setOpen(false)} className="poster text-[clamp(2.75rem,14vw,5rem)]">{label}</Link>)}
             </nav>
-            <Button asChild size="lg" className="bg-[#1c0942] text-milk"><Link href="/tai-khoan" onClick={() => setOpen(false)}>{account}</Link></Button>
+            <Button asChild size="lg" className="bg-ink text-white"><Link href="/tai-khoan" onClick={() => setOpen(false)}>{account}</Link></Button>
           </SheetContent>
         </Sheet>
       </div>

@@ -11,7 +11,7 @@ import { Button } from '@/shared/ui/button'
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/shared/ui/form'
 import { Input } from '@/shared/ui/input'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { AuthMoon, type Attention } from './AuthMoon'
+import { AuthFace, type Attention } from './AuthFace'
 import { registerSchema, signInSchema, type Register, type SignIn } from '../model/forms'
 
 interface Field<T> { name: Path<T & FieldValues>; label: string; type?: string; autoComplete: string }
@@ -57,7 +57,7 @@ export function AuthForms({ onDone }: { onDone?: (member: Member) => void }) {
   }
   return (
     <div onFocus={follow} onInput={follow} onBlur={() => setAttention(AWAY)}>
-      <AuthMoon attention={attention} className="mx-auto mb-5 size-36" />
+      <AuthFace attention={attention} className="mx-auto mb-5 size-36" />
       <Tabs defaultValue="sign-in">
         <TabsList className="w-full">
           <TabsTrigger value="sign-in">Đăng nhập</TabsTrigger>

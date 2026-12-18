@@ -121,7 +121,7 @@ function Popcorn({ portions, still }: { portions: number; still: boolean }) {
   return <instancedMesh ref={mesh} args={[geometry, undefined, MOST]} frustumCulled={false} castShadow receiveShadow><meshStandardMaterial roughness={0.85} /></instancedMesh>
 }
 
-/** The striped bucket, with a moon on its front. */
+/** The striped bucket, with a disc on its front. */
 function Bucket() {
   const geometry = useMemo(() => {
     const g = new CylinderGeometry(wallAt(RIM), wallAt(0), RIM, 64, 1, true).toNonIndexed().translate(0, RIM / 2, 0)

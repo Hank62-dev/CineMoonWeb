@@ -27,7 +27,7 @@ function Room({ children, className, trailerYoutubeId, ...props }: Props) {
   const [started, setStarted] = useState(false)
   const [muted, setMuted] = useState(true)
   return (
-    <div className={cn('relative isolate overflow-hidden bg-[#0b0320]', className)}>
+    <div className={cn('relative isolate overflow-hidden bg-[#080c22]', className)}>
       {(wanted || started) && <TrailerFilm ref={film} youtubeId={trailerYoutubeId} running={wanted} muted={muted} onStart={() => setStarted(true)} />}
       <AuditoriumScene {...props} onPlace={place} filmRunning={started} />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-center gap-3 p-5 *:pointer-events-auto">

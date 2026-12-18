@@ -2,26 +2,20 @@
 
 import { cn } from 'cn'
 import { useReducedMotion } from 'motion/react'
-import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { formatRuntime } from '@/shared/lib/format'
-import { litPath } from '@/shared/lib/moon'
 import { Button } from '@/shared/ui/button'
 import { IconBack, IconNext, IconTicket } from '@/shared/ui/icons'
+import { Fluted } from '@/shared/ui/fluted'
 import { Rise } from '@/shared/ui/rise'
 import type { Movie } from '../model/movie'
 
-/** Phase of a film this many places from the middle: full in the middle, thinner on the way out. */
-const phaseAt = (places: number) => 0.5 + Math.max(-0.44, Math.min(0.44, places * 0.23))
-
-/** Films as a row of moons. The one in the middle is full, the others wane to either side. */
-export function LunarReel({ movies }: { movies: Movie[] }) {
+/** Films as a row of glass panes. The one in the middle is clear, the others turn to ribbed glass on the way out. */
+export function FilmReel({ movies }: { movies: Movie[] }) {
   const track = useRef<HTMLUListElement>(null)
   const drag = useRef<{ x: number; from: number; moved: boolean } | null>(null)
-  const paths = useRef<(SVGPathElement | null)[]>([])
   const [active, setActive] = useState(Math.min(2, movies.length - 1))
-  const id = useId().replace(/\W/g, '')
   const still = useReducedMotion()
 
   useEffect(() => {
@@ -35,8 +29,8 @@ export function LunarReel({ movies }: { movies: Movie[] }) {
       let least = Infinity
       items.forEach((item, i) => {
         const places = (item.offsetLeft + item.offsetWidth / 2 - middle) / item.offsetWidth
-        paths.current[i]?.setAttribute('d', litPath(phaseAt(Math.abs(places) < 0.04 ? 0 : places)))
-        item.style.setProperty('--far', Math.min(1, Math.abs(places) / 2.5).toFixed(3))
+        item.style.setProperty('--rib', Math.min(1, Math.max(0, Math.abs(places) - 0.06) * 1.25).toFixed(3))
+        item.style.setProperty('--lean', Math.max(-1, Math.min(1, places)).toFixed(3))
         if (Math.abs(places) < least) { least = Math.abs(places); nearest = i }
       })
       setActive(nearest)
@@ -59,7 +53,7 @@ export function LunarReel({ movies }: { movies: Movie[] }) {
   if (!movie) return null
   return (
     <div>
-      <ul ref={track} className="relative flex cursor-grab snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-[calc(50vw-min(37vw,15rem))] py-6 [scrollbar-width:none] active:cursor-grabbing"
+      <ul ref={track} className="relative flex cursor-grab snap-x snap-mandatory overflow-x-auto overflow-y-hidden px-[calc(50vw-min(39vw,18rem))] pt-10 pb-20 [perspective:1600px] [scrollbar-width:none] active:cursor-grabbing"
         onPointerDown={(e) => { if (e.pointerType === 'mouse') drag.current = { x: e.clientX, from: track.current!.scrollLeft, moved: false } }}
         onPointerMove={(e) => {
           if (!drag.current) return
@@ -71,23 +65,20 @@ export function LunarReel({ movies }: { movies: Movie[] }) {
         onPointerLeave={() => { if (drag.current?.moved) { track.current!.style.scrollSnapType = ''; go(active) } drag.current = null }}
         onDragStart={(e) => e.preventDefault()}>
         {movies.map((m, i) => (
-          <li key={m.id} className="w-[min(74vw,30rem)] shrink-0 snap-center">
+          <li key={m.id} className="w-[min(78vw,36rem)] shrink-0 snap-center px-2 sm:px-3">
             <Link href={`/phim/${m.slug}`} aria-label={m.title} draggable={false} onFocus={(e) => e.currentTarget.matches(':focus-visible') && go(i)}
               onClickCapture={(e) => { if (i !== active) { e.preventDefault(); e.stopPropagation(); go(i) } }}
-              className="relative block aspect-square rounded-full [scale:calc(1-var(--far,0)*0.34)] focus-visible:outline-3 focus-visible:outline-ice">
-              <svg aria-hidden className="absolute size-0"><clipPath id={`${id}${i}`} clipPathUnits="objectBoundingBox"><path ref={(el) => { paths.current[i] = el }} d={litPath(phaseAt(i - active))} transform="translate(.5 .5) scale(.5)" /></clipPath></svg>
-              <span className="absolute inset-[1.5%] rounded-full bg-velvet shadow-[inset_0_0_5rem_#160733]" />
-              <span className="absolute inset-0 overflow-hidden rounded-full" style={{ clipPath: `url(#${id}${i})` }}>
-                <Image src={m.backdropUrl} alt="" fill draggable={false} sizes="(min-width: 768px) 1000px, 150vw" className="scale-[1.36] object-cover" />
-              </span>
+              className="relative block aspect-[4/3] origin-[calc(50%-var(--lean,0)*50%)_50%] [transform:rotateY(calc(var(--lean,0)*-24deg))_scale(calc(1-var(--rib,0)*0.1))] overflow-hidden rounded-[2.5rem] shadow-[0_2.5rem_4rem_-2rem_#10163a66] focus-visible:outline-3 focus-visible:outline-ring">
+              <Fluted src={m.backdropUrl} strips={14} />
+              <span className="absolute inset-0 rounded-[inherit] shadow-[inset_0_0_0_2px_#ffffff8c,inset_0_3px_6px_#ffffffb3,inset_0_-10px_24px_-8px_#ffffff80]" />
             </Link>
           </li>
         ))}
       </ul>
-      <div className="shell -mt-6 grid items-center gap-6 text-center sm:-mt-16 md:grid-cols-[auto_1fr_auto]">
+      <div className="shell -mt-6 grid items-center gap-6 text-center md:grid-cols-[auto_1fr_auto]">
         <Button size="icon" variant="outline" aria-label="Phim trước" disabled={active === 0} onClick={() => go(active - 1)} className="hidden size-16 md:inline-flex"><IconBack className="size-7" /></Button>
         <div aria-live="polite" className="relative z-10 min-h-44">
-          <h3 key={movie.id} className={cn('poster mx-auto max-w-[18ch] leading-[0.9]! text-milk [text-shadow:0_0.1em_0.6em_#160733]', movie.title.length > 26 ? 'text-[clamp(2.2rem,5vw,5rem)]' : 'text-[clamp(2.8rem,7.5vw,7.5rem)]')}><Rise text={movie.title} /></h3>
+          <h3 key={movie.id} className={cn('poster mx-auto max-w-[18ch] leading-[0.9]! ', movie.title.length > 26 ? 'text-[clamp(2.2rem,5vw,5rem)]' : 'text-[clamp(2.8rem,7.5vw,7.5rem)]')}><Rise text={movie.title} /></h3>
           <p className="mt-4 text-lg text-muted-foreground">{movie.genres.slice(0, 2).join(', ')}{movie.runtimeMinutes ? `. ${formatRuntime(movie.runtimeMinutes)}` : ''}</p>
           <Button asChild className="mt-5"><Link href={`/phim/${movie.slug}#suat-chieu`}><IconTicket />Đặt vé</Link></Button>
         </div>

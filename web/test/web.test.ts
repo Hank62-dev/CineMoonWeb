@@ -3,18 +3,15 @@ import { registerSchema } from '@/features/auth/model/forms'
 import { byCinema, daysOf } from '@/features/pick-showtime/model/group'
 import { ApiError, messageOf } from '@/shared/api/problem'
 import { dayKey, formatRuntime } from '@/shared/lib/format'
-import { litPath, moonName, moonPhase } from '@/shared/lib/moon'
+import { petalClip, shapeOf, SHAPES } from '@/shared/lib/petals'
 
-describe('moon', () => {
-  it.each([['2024-04-08T18:21:00Z', 0], ['2025-09-07T18:09:00Z', 0.5], ['2024-01-25T17:54:00Z', 0.5]])('places the eclipse of %s at %d', (at, phase) => {
-    const distance = Math.abs(moonPhase(new Date(at)) - phase)
-    expect(Math.min(distance, 1 - distance)).toBeLessThan(0.035)
+describe('glass shapes', () => {
+  it.each(SHAPES)('keeps $count petals inside their box', (shape) => {
+    const points = petalClip(shape).match(/-?[\d.]+(?=%)/g)!.map(Number)
+    expect(Math.min(...points)).toBeGreaterThanOrEqual(0)
+    expect(Math.max(...points)).toBeLessThanOrEqual(100)
   })
-  it('names phases and draws finite shapes', () => {
-    expect(moonName(0.99)).toBe('Trăng non')
-    expect(moonName(0.5)).toBe('Trăng tròn')
-    for (let p = 0; p < 1; p += 0.05) expect(litPath(p)).not.toMatch(/NaN|Infinity/)
-  })
+  it('gives every film a shape', () => expect(shapeOf(SHAPES.length + 1)).toBe(SHAPES[1]))
 })
 describe('dates', () => {
   it('uses the day in Vietnam', () => expect(dayKey('2026-12-15T18:30:00Z')).toBe('2026-12-16'))

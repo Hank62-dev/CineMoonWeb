@@ -25,7 +25,7 @@ export function Snacks() {
     <div data-light="butter" className="lg:grid lg:grid-cols-2">
       <div className="relative h-[68svh] min-h-96 overflow-hidden lg:sticky lg:top-0 lg:h-svh">
         {/* The letters stand behind the canvas, so corn flies in front of them. */}
-        <h1 className="absolute inset-x-0 top-24 text-center whitespace-nowrap text-[length:21vw] leading-[0.8]! text-[#23104f] lg:text-[length:10.6vw]"><Rise text="Bắp nước" /></h1>
+        <h1 className="absolute inset-x-0 top-24 text-center whitespace-nowrap text-[length:21vw] leading-[0.8]! text-ink lg:text-[length:10.6vw]"><Rise text="Bắp nước" /></h1>
         {webgl && <PopcornScene portions={portions} cups={cups} />}
       </div>
       <div className="px-5 pt-6 sm:px-10 lg:min-h-svh lg:pt-32">

@@ -26,7 +26,7 @@ const SEAT_GAP = 0.82
 const RISE = 0.42
 const FIRST_ROW_Z = 5.4
 const EYE_HEIGHT = 1.25
-const COLORS = { free: new Color('#6a35f2'), premium: new Color('#ff8095'), taken: new Color('#20103f'), selected: new Color('#ffe58a').multiplyScalar(3) }
+const COLORS = { free: new Color('#3f5cff'), premium: new Color('#ff6650'), taken: new Color('#1a2148'), selected: new Color('#ffd43b').multiplyScalar(3) }
 
 function place(row: number, column: number, seatsPerRow: number): [number, number, number] {
   const x = (column - (seatsPerRow - 1) / 2) * SEAT_GAP + (column >= seatsPerRow / 2 ? 0.35 : -0.35)
@@ -116,9 +116,9 @@ function Screen({ url, onPlace, filmRunning }: { url: string; onPlace: Auditoriu
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
         {filmRunning
           ? <meshBasicMaterial key="window" color="#000000" opacity={0} transparent blending={NoBlending} />
-          : <meshBasicMaterial key={texture ? 'film' : 'blank'} map={texture} color={texture ? '#ffffff' : '#43258a'} toneMapped={false} />}
+          : <meshBasicMaterial key={texture ? 'film' : 'blank'} map={texture} color={texture ? '#ffffff' : '#24357a'} toneMapped={false} />}
       </mesh>
-      <mesh position={[0, SCREEN.at[1], SCREEN.at[2] - 0.06]}><planeGeometry args={[SCREEN.width + 0.3, SCREEN.height + 0.3]} /><meshBasicMaterial color="#05010f" /></mesh>
+      <mesh position={[0, SCREEN.at[1], SCREEN.at[2] - 0.06]}><planeGeometry args={[SCREEN.width + 0.3, SCREEN.height + 0.3]} /><meshBasicMaterial color="#02040d" /></mesh>
     </>
   )
 }
@@ -154,20 +154,20 @@ function CameraRig({ rows, seatsPerRow, viewFrom }: Pick<AuditoriumProps, 'rows'
 export default function AuditoriumScene(props: AuditoriumProps) {
   return (
     <Canvas frameloop="demand" className="absolute! inset-0" dpr={[1, 1.75]} camera={{ position: [0, 14, 30], fov: 52 }} aria-hidden>
-      <ambientLight intensity={0.75} color="#b9a6ff" />
-      <pointLight position={[0, 4.5, 0]} intensity={130} color="#dcd3ff" decay={1.7} />
+      <ambientLight intensity={0.75} color="#b4c6ff" />
+      <pointLight position={[0, 4.5, 0]} intensity={130} color="#e2eaff" decay={1.7} />
       <directionalLight position={[0, 9, 18]} intensity={0.7} color="#f9e9a9" />
       <Screen url={props.backdropUrl} onPlace={props.onPlace} filmRunning={props.filmRunning} />
       <Seats {...props} />
       {Array.from({ length: props.rows }, (_, row) => (
         <mesh key={row} position={[0, row * RISE - 0.25, FIRST_ROW_Z + row * ROW_GAP]}>
           <boxGeometry args={[18, 0.5, ROW_GAP]} />
-          <meshStandardMaterial color="#1d0d4a" roughness={1} />
+          <meshStandardMaterial color="#131b47" roughness={1} />
         </mesh>
       ))}
       {/* Lights along the steps of the aisle. */}
-      {Array.from({ length: props.rows }, (_, row) => <mesh key={row} position={[0, row * RISE + 0.02, FIRST_ROW_Z + (row - 0.48) * ROW_GAP]}><boxGeometry args={[0.5, 0.03, 0.05]} /><meshBasicMaterial color="#ffe389" toneMapped={false} /></mesh>)}
-      <mesh position={[0, -0.5, 1]}><boxGeometry args={[18, 0.5, 9]} /><meshStandardMaterial color="#180c36" roughness={1} /></mesh>
+      {Array.from({ length: props.rows }, (_, row) => <mesh key={row} position={[0, row * RISE + 0.02, FIRST_ROW_Z + (row - 0.48) * ROW_GAP]}><boxGeometry args={[0.5, 0.03, 0.05]} /><meshBasicMaterial color="#ffd43b" toneMapped={false} /></mesh>)}
+      <mesh position={[0, -0.5, 1]}><boxGeometry args={[18, 0.5, 9]} /><meshStandardMaterial color="#0e1433" roughness={1} /></mesh>
       <CameraRig rows={props.rows} seatsPerRow={props.seatsPerRow} viewFrom={props.viewFrom} />
     </Canvas>
   )

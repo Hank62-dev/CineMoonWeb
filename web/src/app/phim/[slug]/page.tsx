@@ -28,15 +28,15 @@ export default async function MoviePage({ params }: Props) {
       <FilmOpening movie={movie} />
       <div className="shell grid gap-x-20 gap-y-14 pt-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div>
-          {movie.overview ? <p lang={inEnglish ? 'en' : undefined} className="text-[clamp(1.35rem,2.1vw,2.1rem)] leading-[1.45] font-medium text-pretty text-milk">{movie.overview}</p> : <p className="text-2xl text-muted-foreground">Chưa có giới thiệu tiếng Việt cho phim này.</p>}
+          {movie.overview ? <p lang={inEnglish ? 'en' : undefined} className="text-[clamp(1.35rem,2.1vw,2.1rem)] leading-[1.45] font-medium text-pretty">{movie.overview}</p> : <p className="text-2xl text-muted-foreground">Chưa có giới thiệu tiếng Việt cho phim này.</p>}
           {movie.overview && movie.overviewUrl && <p className="mt-5 text-sm text-muted-foreground">Theo <a href={movie.overviewUrl} className="underline hover:text-foreground">Wikipedia{inEnglish && ' tiếng Anh'}</a>, CC BY-SA 4.0</p>}
         </div>
         <dl className="grid content-start gap-6">
-          {facts.map(([name, value]) => <div key={name}><dt className="font-medium text-ice">{name}</dt><dd className="poster mt-1 text-[clamp(1.75rem,2.8vw,2.75rem)] text-moon">{value}</dd></div>)}
+          {facts.map(([name, value]) => <div key={name}><dt className="font-medium text-muted-foreground">{name}</dt><dd className="poster mt-1 text-[clamp(1.75rem,2.8vw,2.75rem)] text-cobalt">{value}</dd></div>)}
         </dl>
       </div>
       <section id="suat-chieu" className="shell pt-32">
-        <h2 className="poster mb-10 text-[clamp(3rem,8.5vw,8.5rem)] text-milk">{released ? 'Mấy giờ đi?' : 'Chờ trăng lên'}</h2>
+        <h2 className="poster mb-10 text-[clamp(3rem,8.5vw,8.5rem)]">{released ? 'Mấy giờ đi?' : 'Chưa mở bán'}</h2>
         {released ? <ShowtimePicker movieId={movie.id} /> : <p className="text-2xl">Phim khởi chiếu ngày {formatDate(opens.toISOString())}. Vé mở bán từ ngày đó.</p>}
       </section>
     </>
