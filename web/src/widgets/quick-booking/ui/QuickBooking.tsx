@@ -17,7 +17,7 @@ function Blank({ label, hint, value, options, onChange }: { label: string; hint:
   return (
     <Select value={value} onValueChange={onChange} disabled={options.length === 0}>
       <SelectTrigger aria-label={label}
-        className={cn('eclipse inline-flex h-auto! max-w-full rounded-[0.5em] border-0 bg-velvet px-[0.35em]! py-[0.06em]! align-baseline font-[inherit] text-[length:inherit]! leading-[1.15] whitespace-normal text-moon [--eclipse:var(--moon)] [--eclipse-foreground:#1c0942] disabled:opacity-100 data-[placeholder]:text-[#a487f0] [&_svg]:size-[0.4em]! [&_svg]:text-current! [&_svg]:opacity-100', value && 'bg-plum text-milk')}>
+        className={cn('flood inline-flex h-auto! max-w-full rounded-[0.5em] border-0 bg-card shadow-[0_0.2em_0.5em_-0.25em_#10163a59] px-[0.35em]! py-[0.06em]! align-baseline font-[inherit] text-[length:inherit]! leading-[1.15] whitespace-normal text-cobalt  disabled:opacity-100 data-[placeholder]:text-cobalt [&_svg]:size-[0.4em]! [&_svg]:text-current! [&_svg]:opacity-100', value && 'bg-cobalt text-white')}>
         <SelectValue placeholder={hint} />
       </SelectTrigger>
       <SelectContent position="popper" sideOffset={8} className="max-h-80">{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
@@ -40,7 +40,7 @@ export function QuickBooking({ movies }: { movies: { id: string; title: string }
 
   return (
     <section aria-label="Đặt vé nhanh" className="shell">
-      <div className="font-display text-[clamp(2rem,5.6vw,5.75rem)] leading-[1.36] font-extrabold tracking-tight text-milk">
+      <div className="font-display text-[clamp(2rem,5.6vw,5.75rem)] leading-[1.36] font-extrabold tracking-tight">
         Tôi muốn ra{' '}
         <Blank label="Chọn rạp" hint="rạp nào" value={cinemaId} onChange={(v) => { setCinema(v); setMovie(''); setDay(''); setShowtime('') }} options={cinemas.data?.map((c) => ({ value: c.id, label: c.name })) ?? []} />{' '}
         xem{' '}

@@ -8,7 +8,6 @@ import { cinemasQuery, showtimesQuery } from '@/entities/theater'
 import { messageOf } from '@/shared/api/problem'
 import { formatClock, formatDay, hourOf } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
-import { MoonPhase } from '@/shared/ui/moon-phase'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/ui/select'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/shared/ui/toggle-group'
@@ -55,8 +54,7 @@ export function ShowtimePicker({ movieId }: { movieId: string }) {
           {days.map(({ key, iso }) => {
             const { weekday, date } = formatDay(iso)
             return (
-              <ToggleGroupItem key={key} value={key} className="eclipse h-36 w-24 flex-col gap-2 rounded-full! bg-velvet px-2! [--eclipse:var(--plum)] data-[state=on]:bg-moon data-[state=on]:text-[#1c0942]">
-                <MoonPhase date={new Date(iso)} className="size-9!" />
+              <ToggleGroupItem key={key} value={key} className="flood h-28 w-24 flex-col gap-2 rounded-full! bg-card px-2! data-[state=on]:bg-ink data-[state=on]:text-white">
                 <span className="poster text-2xl">{date}</span>
                 <span className="text-xs font-medium first-letter:uppercase">{weekday}</span>
               </ToggleGroupItem>
@@ -82,11 +80,11 @@ export function ShowtimePicker({ movieId }: { movieId: string }) {
               <li key={cinema.id} className="grid gap-3 py-4 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-center lg:gap-0 lg:py-1.5">
                 <h3 className="poster text-2xl">{cinema.name.replace(/^CineMoon /, '')}</h3>
                 <ul className="flex flex-wrap gap-2 lg:relative lg:block lg:h-14">
-                  <li aria-hidden className="absolute inset-x-0 top-1/2 hidden h-1 -translate-y-1/2 rounded-full bg-linear-to-r from-velvet via-plum to-moon lg:block" />
+                  <li aria-hidden className="absolute inset-x-0 top-1/2 hidden h-1 -translate-y-1/2 rounded-full bg-linear-to-r from-sun via-pink to-sky lg:block" />
                   {times.map((s, i) => (
                     <li key={s.id} className="lg:absolute lg:top-1/2 lg:-translate-1/2 lg:hover:z-10 lg:has-focus-visible:z-10" style={{ left: `${at[i]}%` }}>
                       <Link href={`/dat-ve/${s.id}`} aria-label={`${formatClock(s.startsAt)}, ${s.format}, ${cinema.name}`}
-                        className={cn('eclipse flex h-12 items-center gap-1.5 rounded-full bg-milk px-4 font-semibold text-[#1c0942] tabular-nums shadow-[0_0_0_4px_var(--background)]', i % 2 === 1 && 'lg:bg-ice')}>
+                        className={cn('flood flex h-12 items-center gap-1.5 rounded-full bg-ink px-4 font-semibold text-white tabular-nums shadow-[0_0_0_4px_var(--background)]', i % 2 === 1 && 'lg:bg-cobalt')}>
                         {formatClock(s.startsAt)}<span className="text-xs opacity-75">{s.format}</span>
                       </Link>
                     </li>

@@ -65,29 +65,29 @@ export function Booking({ showtimeId }: { showtimeId: string }) {
   const room = { rows: showtime.auditorium.rows, seatsPerRow: showtime.auditorium.seatsPerRow, premiumRows, taken, selected, onToggle: toggle }
 
   return (
-    <div className="lg:grid lg:h-svh lg:min-h-[44rem] lg:grid-cols-[minmax(0,1fr)_minmax(33rem,38rem)]">
+    <div data-room className="lg:grid lg:h-svh lg:min-h-[44rem] lg:grid-cols-[minmax(0,1fr)_minmax(33rem,38rem)]">
       <div className="relative">
         <AuditoriumView {...room} className="h-[62svh] lg:h-full" backdropUrl={showtime.movie.backdropUrl} trailerYoutubeId={showtime.movie.trailerYoutubeId} viewFrom={viewing ? last : null}>
           {last && <Button onClick={() => setViewing(!viewing)}>{viewing ? <><IconRoom />Xem cả phòng</> : <><IconSeat />Ngồi thử ghế {last}</>}</Button>}
         </AuditoriumView>
       </div>
-      <div className="flex min-h-0 flex-col bg-velvet lg:pt-24">
+      <div className="flex min-h-0 flex-col bg-card lg:pt-24">
         <div className="flex-1 px-5 py-8 sm:px-8 lg:overflow-y-auto lg:py-2">
-          <h1 className={showtime.movie.title.length > 22 ? 'text-4xl' : 'text-5xl sm:text-6xl'}><Link href={`/phim/${showtime.movie.slug}`} className="transition-colors hover:text-moon">{showtime.movie.title}</Link></h1>
+          <h1 className={showtime.movie.title.length > 22 ? 'text-4xl' : 'text-5xl sm:text-6xl'}><Link href={`/phim/${showtime.movie.slug}`} className="transition-colors hover:text-cobalt">{showtime.movie.title}</Link></h1>
           <p className="mt-3 text-lg">{formatClock(showtime.startsAt)} {weekday}, {date}. {showtime.cinema.name}, {showtime.auditoriumName}, {showtime.format}</p>
           <div className="mt-8"><SeatGrid {...room} prices={prices} /></div>
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {[['bg-plum', `Ghế thường ${formatMoney(prices.standard)}`], ['bg-blush', `Ghế đẹp ${formatMoney(prices.premium)}`], ['bg-moon', 'Ghế bạn chọn'], ['ring-2 ring-inset ring-white/25', 'Đã có người']].map(([style, label]) => (
+            {[['bg-[#cfdcff]', `Ghế thường ${formatMoney(prices.standard)}`], ['bg-coral', `Ghế đẹp ${formatMoney(prices.premium)}`], ['bg-ink', 'Ghế bạn chọn'], ['ring-2 ring-inset ring-ink/25', 'Đã có người']].map(([style, label]) => (
               <li key={label} className="flex items-center gap-2"><span aria-hidden className={`size-4 rounded-full ${style}`} />{label}</li>
             ))}
           </ul>
-          {prices.offer && <p className="mt-4 font-medium text-moon">{OFFERS[prices.offer]} đã được áp dụng cho suất này.</p>}
+          {prices.offer && <p className="mt-4 font-medium text-cobalt">{OFFERS[prices.offer]} đã được áp dụng cho suất này.</p>}
         </div>
-        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 bg-moon px-5 py-3 sm:py-5 text-[#1c0942] sm:px-8">
+        <div className="sticky bottom-0 z-20 flex items-center justify-between gap-4 glass px-5 py-3 sm:py-5 text-ink sm:px-8">
           <p aria-live="polite" className="min-w-0">
             {selected.length === 0 ? <span className="text-lg font-semibold">Chọn ghế để tiếp tục</span> : <><span className="font-medium">Ghế {selected.join(', ')}</span><br /><span className="poster text-2xl tabular-nums sm:text-3xl">{formatMoney(total)}</span></>}
           </p>
-          <Button className="h-14 bg-[#1c0942] text-milk disabled:bg-[#1c0942]/20 disabled:text-[#1c0942] sm:h-16 sm:px-9" disabled={selected.length === 0 || hold.isPending} onClick={() => hold.mutate()}><IconTicket />Giữ ghế 10 phút</Button>
+          <Button className="h-14 bg-ink text-white disabled:bg-ink/15 disabled:text-ink sm:h-16 sm:px-9" disabled={selected.length === 0 || hold.isPending} onClick={() => hold.mutate()}><IconTicket />Giữ ghế 10 phút</Button>
         </div>
       </div>
       <AuthDialog reason="Đăng nhập để giữ ghế. Ghế bạn chọn vẫn còn ở đây." open={signingIn} onOpenChange={setSigningIn} onDone={() => { setSigningIn(false); hold.mutate() }} />

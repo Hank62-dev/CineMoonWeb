@@ -1,1 +1,1 @@
-export { ReleaseSky } from './ui/ReleaseSky'
+export { ReleasePanes } from './ui/ReleasePanes'

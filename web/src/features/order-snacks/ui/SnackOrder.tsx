@@ -31,7 +31,7 @@ export function SnackOrder({ basket, onChange, signIn }: { basket: Basket; onCha
   return (
     <>
       <SnackMenu basket={basket} onChange={onChange} />
-      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[2.25rem] bg-[#23104f] p-3 text-milk [--foreground:#fff5d6] [--input:#ffffff59] [--muted-foreground:#c9b9ee] [--primary-foreground:#1c0942] [--primary:var(--moon)]">
+      <div className="sticky bottom-4 z-20 mt-8 flex flex-wrap items-center justify-between gap-3 rounded-[2.25rem] glass p-3">
         <Select value={cinemaId} onValueChange={setCinemaId}>
           <SelectTrigger aria-label="Rạp nhận món" className="h-14! w-full sm:w-60"><SelectValue placeholder="Chọn rạp nhận món" /></SelectTrigger>
           <SelectContent>{cinemas.data?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}</SelectContent>

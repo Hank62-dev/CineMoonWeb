@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react'
 /** Go on without the new page if it takes longer than this, so a slow answer never freezes the old one. */
 const LONGEST_WAIT_MS = 2500
 
-/** Site-wide answers to the pointer: where a button's eclipse starts, and opening the next page from the link that was pressed. */
+/** Site-wide answers to the pointer: where colour enters a button, and opening the next page from the link that was pressed. */
 export function PointerEffects() {
   const router = useRouter()
   const pathname = usePathname()
@@ -15,7 +15,7 @@ export function PointerEffects() {
 
   useEffect(() => {
     function enter(event: PointerEvent) {
-      const button = (event.target as Element).closest<HTMLElement>('.eclipse')
+      const button = (event.target as Element).closest<HTMLElement>('.flood')
       if (!button || button.contains(event.relatedTarget as Node | null)) return
       const box = button.getBoundingClientRect()
       button.style.setProperty('--x', `${event.clientX - box.left}px`)

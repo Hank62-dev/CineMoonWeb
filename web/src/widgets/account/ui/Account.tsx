@@ -9,8 +9,8 @@ import { AuthForms } from '@/features/auth'
 import { command } from '@/shared/api/client'
 import { messageOf } from '@/shared/api/problem'
 import { Button } from '@/shared/ui/button'
-import { FillingMoon } from '@/shared/ui/filling-moon'
-import { Moire } from '@/shared/ui/moire'
+import { Vessel } from '@/shared/ui/vessel'
+import { Prism } from '@/shared/ui/prism'
 import { Rise } from '@/shared/ui/rise'
 import { Skeleton } from '@/shared/ui/skeleton'
 import { Ticket } from '@/widgets/order'
@@ -35,22 +35,22 @@ function Profile({ member }: { member: Member }) {
   const missing = VIP_POINTS - member.points
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-velvet">
-        <Moire className="absolute inset-0 -z-10 size-full text-plum/70" />
+      <section className="relative isolate overflow-hidden bg-card">
+        <Prism className="-z-10 opacity-60" />
         <div className="shell grid items-center gap-x-16 gap-y-10 pt-32 pb-16 md:grid-cols-[minmax(0,1fr)_auto]">
           <div>
-            <h1 className="text-[length:clamp(3rem,9vw,9rem)] leading-[0.9]! break-words text-milk"><Rise text={member.name} /></h1>
-            <p className="poster mt-5 text-3xl text-moon">{TIER_NAMES[member.tier]}</p>
-            <p className="mt-5 max-w-[40ch] text-lg">{member.tier === 'guest' ? "Mua đủ 2 vé để thành M'Friend." : missing > 0 ? `Thêm ${missing.toLocaleString('vi-VN')} điểm nữa là trăng tròn và bạn thành M'VIP.` : 'Trăng của bạn đã tròn.'}</p>
-            <Button variant="outline" className="mt-7 bg-velvet" disabled={signOut.isPending} onClick={() => signOut.mutate()}>Đăng xuất</Button>
+            <h1 className="text-[length:clamp(3rem,9vw,9rem)] leading-[0.9]! break-words"><Rise text={member.name} /></h1>
+            <p className="poster mt-5 text-3xl text-cobalt">{TIER_NAMES[member.tier]}</p>
+            <p className="mt-5 max-w-[40ch] text-lg">{member.tier === 'guest' ? "Mua đủ 2 vé để thành M'Friend." : missing > 0 ? `Thêm ${missing.toLocaleString('vi-VN')} điểm nữa là bạn thành M'VIP.` : 'Bạn đang ở hạng cao nhất.'}</p>
+            <Button variant="outline" className="mt-7 glass" disabled={signOut.isPending} onClick={() => signOut.mutate()}>Đăng xuất</Button>
           </div>
           <div className="relative grid size-[min(22rem,78vw)] place-items-center justify-self-center">
-            <FillingMoon fill={member.points / VIP_POINTS} className="absolute inset-0 drop-shadow-[0_0_4rem_#ffe38966]" />
-            <p className="relative text-center text-white mix-blend-difference"><span className="poster block text-7xl tabular-nums">{member.points.toLocaleString('vi-VN')}</span><span className="text-lg font-semibold">điểm từ {member.ticketsBought} vé</span></p>
+            <Vessel fill={member.points / VIP_POINTS} className="absolute inset-0" />
+            <p className="relative text-center"><span className="poster block text-7xl tabular-nums">{member.points.toLocaleString('vi-VN')}</span><span className="text-lg font-semibold">điểm từ {member.ticketsBought} vé</span></p>
           </div>
         </div>
       </section>
-      <section className="shell max-w-6xl pt-20"><h2 className="mb-10 text-[length:clamp(2.75rem,7vw,7rem)] text-milk">Vé của tôi</h2><Orders /></section>
+      <section className="shell max-w-6xl pt-20"><h2 className="mb-10 text-[length:clamp(2.75rem,7vw,7rem)]">Vé của tôi</h2><Orders /></section>
     </>
   )
 }
@@ -62,10 +62,10 @@ export function Account() {
   if (member) return <Profile member={member} />
   return (
     <div className="relative isolate -mb-24 overflow-hidden pb-40">
-      <Moire className="absolute inset-0 -z-10 size-full text-velvet" />
+      <Prism className="-z-10 opacity-60" />
       <div className="mx-auto max-w-lg px-5 pt-32">
-        <h1 className="mb-8 text-center text-[length:clamp(2.75rem,6vw,5rem)] text-milk">Trăng đang chờ bạn</h1>
-        <div className="rounded-[2.5rem] bg-velvet p-6 sm:p-9"><AuthForms /></div>
+        <h1 className="mb-8 text-center text-[length:clamp(2.75rem,6vw,5rem)]">Vào rạp thôi</h1>
+        <div className="glass rounded-[2.5rem] p-6 sm:p-9"><AuthForms /></div>
       </div>
     </div>
   )

@@ -31,7 +31,7 @@ export function SnackMenu({ basket, onChange }: { basket: Basket; onChange: (bas
             <div className={cn('col-start-2 flex w-fit items-center rounded-full transition-colors duration-300 @lg:col-start-auto', quantity > 0 && 'bg-primary text-primary-foreground')}>
               <Button variant="ghost" size="icon" aria-label={`Bớt ${product.name}`} disabled={quantity === 0} onClick={() => set(quantity - 1)}><IconMinus /></Button>
               <span aria-live="polite" className="poster w-9 overflow-hidden text-center text-2xl tabular-nums"><span className="sr-only">Số lượng {product.name}: </span><span key={quantity} className="inline-block animate-in duration-300 slide-in-from-bottom-4">{quantity}</span></span>
-              <Button size="icon" className="[--eclipse:var(--blush)] [--eclipse-foreground:#1c0942]" aria-label={`Thêm ${product.name}`} disabled={quantity >= MOST_PER_ITEM} onClick={() => set(quantity + 1)}><IconPlus /></Button>
+              <Button size="icon" className="" aria-label={`Thêm ${product.name}`} disabled={quantity >= MOST_PER_ITEM} onClick={() => set(quantity + 1)}><IconPlus /></Button>
             </div>
           </li>
         )
